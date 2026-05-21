@@ -1,0 +1,25 @@
+# Tether — Dev Log
+
+> This file is appended to automatically by the agent after every completed task.
+> Never delete entries. Never edit past entries.
+> Format: ## [Date] — [M#-T#]: Task Name
+
+---
+
+## Project initialized
+- PROJECT.md written — full project bible, data models, five screens, v1 rules, v2 backlog
+- CLAUDE.md written — agent operating manual, milestone breakdown, coding conventions, agent rules
+- DEVLOG.md created
+- Folder structure created: tether/, .agent/skills/
+- Status: ready to begin M1
+
+## 2026-05-21 — M1-T1: Initialise the project
+- Scaffolded React + Vite project at the root level using `create-vite` with the react template.
+- Cleaned up default boilerplate files by deleting `src/App.css` and the `src/assets/` directory.
+- Reset `src/index.css` to be empty and prepped for dark theme CSS variables.
+- Replaced `src/App.jsx` with a minimal React shell component.
+- Verified that the project builds successfully with `npm run build`.
+- Files created or modified: `package.json`, `package-lock.json`, `vite.config.js`, `index.html`, `src/main.jsx`, `src/App.jsx`, `src/index.css`, `DEVLOG.md` (modified); `src/App.css`, `src/assets/` (deleted).
+- Any known issues or quirks: None.
+- What comes next: M1-T2 (Set up dark theme CSS variables in index.css).
+
