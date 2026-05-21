@@ -7,7 +7,7 @@ const colorMap = {
 };
 
 export default function ProjectCard({ name, color, nextMilestone }) {
-  const accentColor = colorMap[color?.toLowerCase()] || 'var(--accent)';
+  const accentColor = colorMap[color?.toLowerCase()] || 'var(--text-secondary)';
 
   return (
     <div 

@@ -116,9 +116,12 @@
 - Verified build is 100% success and linter is perfectly clean.
 - Status: Milestone 2 is complete! All screens match target screenshots perfectly.
 
-
-
-
-
-
+## 2026-05-21 — M2-Polish: UI accent and tag color fixes
+- Replaced all non-progress instances of `var(--accent)` (purple) with `var(--text-secondary)` (sleek gray) or `var(--text-primary)` (white).
+- Adjusted active bottom navigation item to highlight with `var(--text-primary)` (white).
+- Wrapped the `.app-shell` in a visible device chassis frame with a 12px solid bezel and 40px rounded border to containerize the mobile experience on wider viewports.
+- Configured custom checkbox component checkmark backgrounds to fill with `var(--text-primary)` and show a dark checkmark via `var(--bg-primary)`.
+- Verified tag colors map cleanly: project (purple), study (green), errand (amber), family (pink), media (blue), rolled badge (amber).
+- Fallbacked project card border accent to text-secondary instead of accent purple to strictly keep purple for progress bars.
+- Verified build and lint checks pass cleanly.
 
