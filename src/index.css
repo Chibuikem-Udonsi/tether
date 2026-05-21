@@ -502,6 +502,73 @@ body {
 
 
 
+/* DeadlineRow Styles */
+.deadline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  gap: var(--space-md);
+}
+
+.deadline-row:last-child {
+  border-bottom: none;
+}
+
+.deadline-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex: 1;
+}
+
+.deadline-date {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  width: 50px;
+  flex-shrink: 0;
+}
+
+.deadline-title {
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.deadline-row.done .deadline-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.deadline-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.days-left-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  background: var(--border-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.days-left-badge.urgent {
+  background: #230d0d;
+  color: #f87171;
+}
+
+
+
+
 
 
 
