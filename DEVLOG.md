@@ -49,6 +49,16 @@
 - Any known issues or quirks: None.
 - What comes next: M1-T5 (Build BottomNav.jsx).
 
+## 2026-05-21 — M1-T5: Build BottomNav.jsx
+- Created a separate reusable component `src/components/BottomNav.jsx` containing Tether's five-screen bottom tab layout.
+- Appended styling for `.bottom-nav`, `.nav-item`, `.nav-item.active`, `.nav-icon`, and `.nav-label` to `src/index.css`.
+- Replaced the temporary `<BottomNavPlaceholder>` inline component inside `src/App.jsx` with the real, imported `<BottomNav>` component.
+- Verified that the application builds cleanly with `npm run build`.
+- Files created or modified: `src/components/BottomNav.jsx` (created); `src/App.jsx`, `src/index.css`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None. Emojis serve as placeholder icons and will be replaced with SVG icons in M2.
+- What comes next: M1-T6 (Verify navigation works across all five screens in browser).
+
+
 
 
 
