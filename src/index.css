@@ -358,9 +358,106 @@ body {
   color: var(--text-muted);
 }
 
-.project-card-next-val {
+
+/* MilestoneCard Styles */
+.milestone-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  transition: border-color 0.15s ease;
+}
+
+.milestone-card.current {
+  border-color: var(--accent);
+}
+
+.milestone-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.milestone-indicator {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.milestone-indicator.done {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.milestone-indicator.current {
+  border-color: var(--accent);
+}
+
+.current-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.milestone-title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.milestone-card.done .milestone-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.milestone-tasks {
+  margin-top: var(--space-md);
+  padding-left: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  border-left: 1px solid var(--border-subtle);
+}
+
+.milestone-task {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.milestone-task-checkbox {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.milestone-task-checkbox.checked {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.milestone-task-text {
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }
+
+.milestone-task.done .milestone-task-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
 
 
 
