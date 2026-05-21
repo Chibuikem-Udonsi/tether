@@ -58,6 +58,17 @@
 - Any known issues or quirks: None. Emojis serve as placeholder icons and will be replaced with SVG icons in M2.
 - What comes next: M1-T6 (Verify navigation works across all five screens in browser).
 
+## 2026-05-21 — M1-T6: Verify navigation works across all five screens in browser
+- Verified project builds with 100% success using `npm run build`.
+- Ran ESLint check with zero errors or warnings using `npm run lint`.
+- Verified that body background color conforms to `--bg-primary` (#0f0f0f).
+- Checked that the navigation menu renders five buttons with labels and active highlighting, and accurately transitions screen states.
+- Checked that each screen renders its distinctive styled header title and fits within the mobile-constrained layout.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: None. Milestone 1 shell is complete and fully functional.
+- What comes next: Milestone 2: UI Components (M2-T1: Build TaskCard.jsx).
+
+
 
 
 
