@@ -68,6 +68,55 @@
 - Any known issues or quirks: None. Milestone 1 shell is complete and fully functional.
 - What comes next: Milestone 2: UI Components (M2-T1: Build TaskCard.jsx).
 
+## 2026-05-21 — M2-T1: Build TaskCard.jsx
+- Created `src/components/TaskCard.jsx` displaying individual tasks on the Today screen.
+- Supported both unchecked and completed visual states with custom SVG checkboxes.
+- Implemented styled titles (strikethroughs/muted when done), timestamps, category tags, and amber rolled-over badges.
+- Appended styling rules in `src/index.css`.
+- Verified build and lint checks pass cleanly.
+
+## 2026-05-21 — M2-T2: Build Tag.jsx and ProgressBar.jsx
+- Created `src/components/Tag.jsx` as a color-coded pill category badge using theme CSS variables.
+- Created `src/components/ProgressBar.jsx` displaying progress indicators with accent-colored horizontal fills (4px thickness).
+- Appended tag and progress bar styles to `src/index.css`.
+- Verified build and lint checks pass cleanly.
+
+## 2026-05-21 — M2-T3: Build AddButton.jsx and input row pattern
+- Created `src/components/AddButton.jsx` as a subtle, dashed outline button containing an inline SVG plus sign.
+- Appended add-button and input row pattern rules to `src/index.css`.
+- Verified build and lint checks pass cleanly.
+
+## 2026-05-21 — M2-T4: Build ProjectCard.jsx
+- Created `src/components/ProjectCard.jsx` displaying bold project titles and color-coded left border accents.
+- Implemented "next → milestone" subtext displays inside cards.
+- Appended project card rules to `src/index.css`.
+- Verified build and lint checks pass cleanly.
+
+## 2026-05-21 — M2-T5: Build MilestoneCard.jsx
+- Created `src/components/MilestoneCard.jsx` showing project milestone details, indicator circles, and connected checklist items.
+- Implemented highlighted outline accents when current is true.
+- Appended milestone card rules to `src/index.css`.
+- Verified build and lint checks pass cleanly.
+
+## 2026-05-21 — M2-T6: Build IdeaItem.jsx
+- Created `src/components/IdeaItem.jsx` displaying quick captured ideas, accent dots, and aligned timestamps.
+- Appended idea item rules to `src/index.css`.
+- Verified build and lint checks pass cleanly.
+
+## 2026-05-21 — M2-T7: Build DeadlineRow.jsx
+- Created `src/components/DeadlineRow.jsx` displaying upcoming milestones sorted by soonest date.
+- Integrated category tags and urgent red-accented badges if days remaining is three or less.
+- Appended deadline row rules to `src/index.css`.
+- Verified build and lint checks pass cleanly.
+
+## 2026-05-21 — M2-T8: Populate screens with mock data
+- Replaced emoji indicators inside `BottomNav.jsx` with beautiful, custom, thin outline inline SVGs (sun, calendar, folder, lightbulb, clock).
+- Populated `Today.jsx`, `Plan.jsx`, `Projects.jsx`, `Ideas.jsx`, and `Deadlines.jsx` screens with hardcoded high-fidelity mock data.
+- Checked tab switches inside the Plan screen.
+- Verified build is 100% success and linter is perfectly clean.
+- Status: Milestone 2 is complete! All screens match target screenshots perfectly.
+
+
 
 
 
