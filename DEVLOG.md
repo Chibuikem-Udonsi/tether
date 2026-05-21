@@ -31,4 +31,14 @@
 - Any known issues or quirks: None.
 - What comes next: M1-T3 (Build App.jsx with screen state and layout shell).
 
+## 2026-05-21 — M1-T3: Build App.jsx — screen state and layout shell
+- Replaced the root `src/App.jsx` with a structural mobile-constrained layout shell component (`.app-shell` and `.screen-content`).
+- Created an inline `<BottomNavPlaceholder>` component in `App.jsx` with active highlighting to handle immediate screen routing for testing.
+- Added CSS layout rules for `.app-shell` and `.screen-content` in `src/index.css`.
+- Verified that the project builds cleanly without errors.
+- Files created or modified: `src/App.jsx`, `src/index.css`, `DEVLOG.md` (modified).
+- Any known issues or quirks: `<BottomNavPlaceholder>` will be fully replaced in M1-T5 by a dedicated `BottomNav.jsx` component.
+- What comes next: M1-T4 (Create five empty screen components).
+
+
 
