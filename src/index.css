@@ -316,6 +316,53 @@ body {
   border-color: var(--accent);
 }
 
+/* ProjectCard Styles */
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.project-card:hover {
+  border-color: var(--border-default);
+}
+
+.project-card-name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.project-card-next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.project-card-next-label {
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: lowercase;
+}
+
+.project-card-next-arrow {
+  color: var(--text-muted);
+}
+
+.project-card-next-val {
+  color: var(--text-secondary);
+}
+
+
 
 
 
