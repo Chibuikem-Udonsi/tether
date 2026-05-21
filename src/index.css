@@ -455,8 +455,51 @@ body {
 
 .milestone-task.done .milestone-task-text {
   text-decoration: line-through;
-  color: var(--text-muted);
 }
+
+/* IdeaItem Styles */
+.idea-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  gap: var(--space-md);
+}
+
+.idea-item:last-child {
+  border-bottom: none;
+}
+
+.idea-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex: 1;
+}
+
+.idea-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.idea-text {
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.idea-date {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 
 
 
