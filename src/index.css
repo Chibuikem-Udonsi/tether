@@ -1,1 +1,79 @@
-/* Tether Global CSS */
+:root {
+  /* Backgrounds */
+  --bg-primary: #0f0f0f;
+  --bg-secondary: #1a1a1a;
+  --bg-card: #222222;
+  --bg-input: #2a2a2a;
+
+  /* Text */
+  --text-primary: #f0f0f0;
+  --text-secondary: #a0a0a0;
+  --text-muted: #606060;
+
+  /* Borders */
+  --border-subtle: #2a2a2a;
+  --border-default: #333333;
+
+  /* Tag colors — background / text pairs */
+  --tag-project-bg: #1e1a2e;
+  --tag-project-text: #a89fec;
+  --tag-study-bg: #0e1f1a;
+  --tag-study-text: #5db896;
+  --tag-errand-bg: #231a0a;
+  --tag-errand-text: #c9902a;
+  --tag-family-bg: #1f0d14;
+  --tag-family-text: #c4607a;
+  --tag-media-bg: #0c1525;
+  --tag-media-text: #5a9fd4;
+
+  /* Accent */
+  --accent: #7f77dd;
+  --accent-dim: #3c3489;
+
+  /* Rolled-over task flag */
+  --rolled-bg: #231a0a;
+  --rolled-text: #c9902a;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 100px;
+
+  /* Nav */
+  --nav-height: 64px;
+
+  /* Typography */
+  --font-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 18px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-base);
+  font-size: var(--font-size-md);
+  -webkit-font-smoothing: antialiased;
+}

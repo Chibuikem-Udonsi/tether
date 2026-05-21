@@ -23,3 +23,12 @@
 - Any known issues or quirks: None.
 - What comes next: M1-T2 (Set up dark theme CSS variables in index.css).
 
+## 2026-05-21 — M1-T2: Set up dark theme CSS variables
+- Defined core CSS custom properties under `:root` in `src/index.css` covering colors, spacing, borders, typography, and theme configurations.
+- Implemented global viewport scale constraints, resets (`*`, `*::before`, `*::after`), and root body settings.
+- Verified that the codebase compiles successfully.
+- Files created or modified: `src/index.css`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: M1-T3 (Build App.jsx with screen state and layout shell).
+
+
