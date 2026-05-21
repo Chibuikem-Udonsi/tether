@@ -40,5 +40,15 @@
 - Any known issues or quirks: `<BottomNavPlaceholder>` will be fully replaced in M1-T5 by a dedicated `BottomNav.jsx` component.
 - What comes next: M1-T4 (Create five empty screen components).
 
+## 2026-05-21 — M1-T4: Create five empty screen components
+- Created five placeholder screen components under `src/screens/` (`Today.jsx`, `Plan.jsx`, `Projects.jsx`, `Ideas.jsx`, `Deadlines.jsx`).
+- Defined `.screen-pad` and `.screen-title` styling classes in `src/index.css` to format screen titles consistently.
+- Imported and wired all five screen components into the root `src/App.jsx` using a conditional render lookup (`screenMap`) keyed on the active screen state.
+- Verified that the application builds cleanly without errors.
+- Files created or modified: `src/screens/Today.jsx`, `src/screens/Plan.jsx`, `src/screens/Projects.jsx`, `src/screens/Ideas.jsx`, `src/screens/Deadlines.jsx` (created); `src/App.jsx`, `src/index.css`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: M1-T5 (Build BottomNav.jsx).
+
+
 
 

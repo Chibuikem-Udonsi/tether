@@ -95,3 +95,15 @@ body {
   padding-bottom: var(--nav-height);
 }
 
+.screen-pad {
+  padding: var(--space-md);
+}
+
+.screen-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-md);
+}
+
+

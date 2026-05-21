@@ -1,4 +1,17 @@
 import { useState } from 'react';
+import Today from './screens/Today.jsx';
+import Plan from './screens/Plan.jsx';
+import Projects from './screens/Projects.jsx';
+import Ideas from './screens/Ideas.jsx';
+import Deadlines from './screens/Deadlines.jsx';
+
+const screenMap = {
+  today: <Today />,
+  plan: <Plan />,
+  projects: <Projects />,
+  ideas: <Ideas />,
+  deadlines: <Deadlines />,
+};
 
 // Temporary navigation placeholder (will be replaced by real BottomNav.jsx in M1-T5)
 function BottomNavPlaceholder({ active, onChange }) {
@@ -45,14 +58,10 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="screen-content">
-        <div style={{ padding: 'var(--space-md)' }}>
-          <h1>Tether</h1>
-          <p style={{ marginTop: 'var(--space-sm)' }}>
-            Current screen: <span style={{ color: 'var(--accent)', fontWeight: 'bold', textTransform: 'capitalize' }}>{activeScreen}</span>
-          </p>
-        </div>
+        {screenMap[activeScreen]}
       </div>
       <BottomNavPlaceholder active={activeScreen} onChange={setActiveScreen} />
     </div>
   );
 }
+
