@@ -125,3 +125,10 @@
 - Fallbacked project card border accent to text-secondary instead of accent purple to strictly keep purple for progress bars.
 - Verified build and lint checks pass cleanly.
 
+## 2026-05-22 — M3-T1: Write storage.js
+- What was built: Central localStorage read/write data layer helpers for tasks, projects, plan goals, ideas, and deadlines.
+- Files created or modified: `src/data/storage.js` (created), `DEVLOG.md` (modified).
+- Any known issues or quirks: Uses generic get/set methods wrapped in try/catch blocks for safe operation in restrict/private environments.
+- What comes next: M3-T2 (Write models.js — factory functions for all data models).
+
+
