@@ -137,5 +137,12 @@
 - Any known issues or quirks: `daysLeft` for deadlines is deliberately omitted from storage and computed dynamically at render time.
 - What comes next: M3-T3 (Write rollover.js — unfinished task rollover logic).
 
+## 2026-05-22 — M3-T3: Write rollover.js
+- What was built: Unfinished task rollover logic mapping yesterday's pending tasks to today with `rolledOver: true`.
+- Files created or modified: `src/data/rollover.js` (created), `DEVLOG.md` (modified).
+- Any known issues or quirks: Only writes back to localStorage if changes are detected, avoiding unnecessary operations.
+- What comes next: M3-T4 (Test and verify all data layer functions in App.jsx).
+
+
 
 
