@@ -131,4 +131,11 @@
 - Any known issues or quirks: Uses generic get/set methods wrapped in try/catch blocks for safe operation in restrict/private environments.
 - What comes next: M3-T2 (Write models.js — factory functions for all data models).
 
+## 2026-05-22 — M3-T2: Write models.js
+- What was built: Factory functions for all core data models including Task, Goal, Project, Milestone, Milestone Task, Idea, and Deadline. Uses helper `uid()` generator and dynamic defaults.
+- Files created or modified: `src/data/models.js` (created), `DEVLOG.md` (modified).
+- Any known issues or quirks: `daysLeft` for deadlines is deliberately omitted from storage and computed dynamically at render time.
+- What comes next: M3-T3 (Write rollover.js — unfinished task rollover logic).
+
+
 
