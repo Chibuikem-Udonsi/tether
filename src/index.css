@@ -1,18 +1,23 @@
+/* ============================================
+   TETHER — Complete Stylesheet
+   Matches original mockup design exactly
+   ============================================ */
+
 :root {
   /* Backgrounds */
   --bg-primary: #0f0f0f;
-  --bg-secondary: #1a1a1a;
-  --bg-card: #222222;
-  --bg-input: #2a2a2a;
+  --bg-secondary: #161616;
+  --bg-card: #1e1e1e;
+  --bg-input: #242424;
 
   /* Text */
   --text-primary: #f0f0f0;
-  --text-secondary: #a0a0a0;
-  --text-muted: #606060;
+  --text-secondary: #888888;
+  --text-muted: #4a4a4a;
 
   /* Borders */
-  --border-subtle: #2a2a2a;
-  --border-default: #333333;
+  --border-subtle: #232323;
+  --border-default: #2e2e2e;
 
   /* Tag colors — background / text pairs */
   --tag-project-bg: #1e1a2e;
@@ -42,21 +47,26 @@
   --space-xl: 32px;
 
   /* Radius */
-  --radius-sm: 6px;
+  --radius-sm: 5px;
   --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
   --radius-pill: 100px;
 
   /* Nav */
-  --nav-height: 64px;
+  --nav-height: 62px;
 
   /* Typography */
   --font-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 11px;
-  --font-size-sm: 13px;
-  --font-size-md: 15px;
-  --font-size-lg: 18px;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 20px;
 }
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -71,11 +81,21 @@ html, body, #root {
 }
 
 body {
-  background: var(--bg-primary);
+  background: #060606;
   color: var(--text-primary);
   font-family: var(--font-base);
   font-size: var(--font-size-md);
   -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================
+   APP SHELL & LAYOUT
+   ============================================ */
+
+#root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .app-shell {
@@ -83,41 +103,66 @@ body {
   flex-direction: column;
   height: 100%;
   width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
+  max-width: 420px;
   position: relative;
   background: var(--bg-primary);
+  overflow: hidden;
 }
 
 .screen-content {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding-bottom: var(--nav-height);
+  scrollbar-width: none;
 }
 
-.screen-pad {
-  padding: var(--space-md);
+.screen-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================
+   SCREEN HEADER
+   ============================================ */
+
+.screen-header {
+  padding: var(--space-lg) var(--space-md) var(--space-md);
+  border-bottom: 0.5px solid var(--border-subtle);
 }
 
 .screen-title {
   font-size: var(--font-size-lg);
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: var(--space-md);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
+.screen-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+.screen-pad {
+  padding: var(--space-md);
+}
+
+/* ============================================
+   BOTTOM NAV
+   ============================================ */
+
 .bottom-nav {
-  position: fixed;
+  position: absolute;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 480px;
+  left: 0;
+  right: 0;
   height: var(--nav-height);
   display: flex;
   align-items: center;
   background: var(--bg-secondary);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 0.5px solid var(--border-subtle);
   z-index: 100;
 }
 
@@ -127,7 +172,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   background: none;
   border: none;
   cursor: pointer;
@@ -146,22 +191,26 @@ body {
   justify-content: center;
   width: 20px;
   height: 20px;
-  line-height: 1;
 }
 
 .nav-label {
-  font-size: var(--font-size-xs);
-  font-weight: 500;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
-/* TaskCard Styles */
+/* ============================================
+   TASK CARD
+   ============================================ */
+
 .task-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-md) 0;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border-subtle);
   background: transparent;
+  gap: var(--space-sm);
 }
 
 .task-card:last-child {
@@ -171,14 +220,16 @@ body {
 .task-left {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: 12px;
   flex: 1;
+  min-width: 0;
 }
 
 .task-checkbox-container {
   position: relative;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -195,16 +246,15 @@ body {
 }
 
 .custom-checkbox {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border: 1.5px solid var(--border-default);
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.15s ease;
-  z-index: 1;
 }
 
 .custom-checkbox.checked {
@@ -216,8 +266,10 @@ body {
   font-size: var(--font-size-md);
   color: var(--text-primary);
   line-height: 1.4;
-  font-weight: 500;
-  transition: color 0.15s ease;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .task-card.done .task-text {
@@ -229,43 +281,49 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+  flex-shrink: 0;
 }
 
 .task-time {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
 }
 
 .rolled-badge {
   display: inline-block;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: 500;
   background: var(--rolled-bg);
   color: var(--rolled-text);
-  text-transform: lowercase;
 }
 
-/* Tag Styles */
+/* ============================================
+   TAG
+   ============================================ */
+
 .tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: lowercase;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-/* ProgressBar Styles */
+/* ============================================
+   PROGRESS BAR
+   ============================================ */
+
 .progress-bar {
-  height: 4px;
+  height: 3px;
   background: var(--border-subtle);
   border-radius: var(--radius-pill);
   overflow: hidden;
+  margin-top: var(--space-sm);
 }
 
 .progress-fill {
@@ -275,28 +333,36 @@ body {
   transition: width 0.3s ease;
 }
 
-/* AddButton Styles */
+/* ============================================
+   ADD BUTTON
+   ============================================ */
+
 .add-button {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
   width: 100%;
-  padding: var(--space-sm) var(--space-md);
+  padding: 10px var(--space-md);
   background: none;
-  border: 1.5px dashed var(--border-default);
-  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-lg);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
+  margin-top: var(--space-md);
+  font-family: var(--font-base);
 }
 
 .add-button:hover {
-  border-color: var(--text-secondary);
+  border-color: var(--text-muted);
   color: var(--text-secondary);
 }
 
-/* Input Pattern Styles */
+/* ============================================
+   INPUT
+   ============================================ */
+
 .input-row {
   display: flex;
   gap: var(--space-sm);
@@ -306,7 +372,7 @@ body {
 .text-input {
   flex: 1;
   background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 0.5px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: var(--space-sm) var(--space-md);
   color: var(--text-primary);
@@ -317,20 +383,24 @@ body {
 }
 
 .text-input:focus {
-  border-color: var(--text-secondary);
+  border-color: var(--border-default);
 }
 
-/* ProjectCard Styles */
+/* ============================================
+   PROJECT CARD
+   ============================================ */
+
 .project-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 0.5px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: var(--space-md);
+  padding: 14px var(--space-md);
   margin-bottom: var(--space-sm);
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
 }
 
 .project-card:hover {
@@ -339,42 +409,39 @@ body {
 
 .project-card-name {
   font-size: var(--font-size-md);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
+  letter-spacing: -0.01em;
 }
 
 .project-card-next {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  gap: 4px;
   font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  margin-top: 4px;
+  color: var(--text-muted);
+  margin-top: 1px;
 }
 
 .project-card-next-label {
   color: var(--text-muted);
-  font-weight: 500;
-  text-transform: lowercase;
 }
 
-.project-card-next-arrow {
-  color: var(--text-muted);
-}
+/* ============================================
+   MILESTONE CARD
+   ============================================ */
 
-
-/* MilestoneCard Styles */
 .milestone-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 0.5px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-md);
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-sm);
   transition: border-color 0.15s ease;
 }
 
 .milestone-card.current {
-  border-color: var(--text-secondary);
+  border-color: var(--border-default);
 }
 
 .milestone-header {
@@ -384,8 +451,8 @@ body {
 }
 
 .milestone-indicator {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   border: 1.5px solid var(--border-default);
   display: flex;
@@ -399,20 +466,16 @@ body {
   border-color: var(--text-primary);
 }
 
-.milestone-indicator.current {
-  border-color: var(--text-secondary);
-}
-
 .current-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--text-secondary);
 }
 
 .milestone-title {
   font-size: var(--font-size-md);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -427,7 +490,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  border-left: 1px solid var(--border-subtle);
+  border-left: 0.5px solid var(--border-subtle);
 }
 
 .milestone-task {
@@ -437,10 +500,10 @@ body {
 }
 
 .milestone-task-checkbox {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border: 1.5px solid var(--border-default);
-  border-radius: var(--radius-sm);
+  border-radius: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -457,18 +520,16 @@ body {
   color: var(--text-secondary);
 }
 
-.milestone-task.done .milestone-task-text {
-  text-decoration: line-through;
-}
+/* ============================================
+   IDEA ITEM
+   ============================================ */
 
-/* IdeaItem Styles */
 .idea-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-md) 0;
-  border-bottom: 1px solid var(--border-subtle);
-  background: transparent;
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border-subtle);
   gap: var(--space-md);
 }
 
@@ -479,15 +540,16 @@ body {
 .idea-left {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: 12px;
   flex: 1;
+  min-width: 0;
 }
 
 .idea-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--text-secondary);
+  background: var(--accent);
   flex-shrink: 0;
 }
 
@@ -495,25 +557,25 @@ body {
   font-size: var(--font-size-md);
   color: var(--text-primary);
   line-height: 1.4;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .idea-date {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
   white-space: nowrap;
 }
 
+/* ============================================
+   DEADLINE ROW
+   ============================================ */
 
-
-/* DeadlineRow Styles */
 .deadline-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-md) 0;
-  border-bottom: 1px solid var(--border-subtle);
-  background: transparent;
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border-subtle);
   gap: var(--space-md);
 }
 
@@ -526,20 +588,21 @@ body {
   align-items: center;
   gap: var(--space-md);
   flex: 1;
+  min-width: 0;
 }
 
 .deadline-date {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
-  width: 50px;
+  width: 42px;
   flex-shrink: 0;
 }
 
 .deadline-title {
   font-size: var(--font-size-md);
   color: var(--text-primary);
-  line-height: 1.4;
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1.3;
 }
 
 .deadline-row.done .deadline-title {
@@ -556,10 +619,10 @@ body {
 
 .days-left-badge {
   display: inline-block;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: 500;
   background: var(--border-subtle);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -570,108 +633,117 @@ body {
   color: #f87171;
 }
 
+/* ============================================
+   PLAN — TABS & GOAL CARDS
+   ============================================ */
 
-/* Tab and GoalCard Styles */
 .tab-container {
   display: flex;
-  background: var(--bg-secondary);
-  padding: 4px;
-  border-radius: var(--radius-md);
+  border-bottom: 0.5px solid var(--border-subtle);
   margin-bottom: var(--space-lg);
-  border: 1px solid var(--border-subtle);
+  gap: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  border-top: none;
+  border-left: none;
+  border-right: none;
 }
 
 .tab-btn {
-  flex: 1;
+  flex: none;
   background: none;
   border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   padding: var(--space-sm) var(--space-md);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--font-size-sm);
-  font-weight: 600;
-  border-radius: var(--radius-sm);
+  font-weight: 400;
   cursor: pointer;
   transition: all 0.15s ease;
-  text-transform: lowercase;
+  margin-bottom: -1px;
+  font-family: var(--font-base);
 }
 
 .tab-btn.active {
-  background: var(--bg-card);
   color: var(--text-primary);
+  background: none;
+  border-bottom: 2px solid var(--text-primary);
 }
 
 .goal-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 0.5px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-md);
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-sm);
 }
 
 .goal-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--space-sm);
 }
 
 .goal-card-title {
   font-size: var(--font-size-md);
-  font-weight: 600;
+  font-weight: 400;
   color: var(--text-primary);
+  letter-spacing: -0.01em;
+  flex: 1;
+  padding-right: var(--space-md);
 }
 
 .goal-card-pct {
   font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: var(--accent);
 }
 
-/* Visible Device Frame (Phone Bezel) on larger viewports */
+/* Section labels */
+.section-label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin: var(--space-lg) 0 var(--space-sm);
+}
+
+/* ============================================
+   PHONE BEZEL — desktop view
+   ============================================ */
+
 @media (min-width: 480px) {
-  html, body {
+  body, #root {
     background: #060606;
-  }
-  
-  #root {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 100vh;
     width: 100vw;
-    background: #060606;
   }
-  
+
   .app-shell {
-    height: 85vh;
-    min-height: 720px;
-    max-height: 880px;
-    border: 12px solid #1a1a1a;
-    border-radius: 40px;
-    box-shadow: 
-      0 25px 50px -12px rgba(0, 0, 0, 0.8),
-      0 0 0 1px #2d2d2d;
+    height: 82vh;
+    min-height: 700px;
+    max-height: 860px;
+    border: 10px solid #1c1c1c;
+    border-radius: 44px;
+    box-shadow:
+      0 0 0 1px #272727,
+      0 40px 80px -20px rgba(0, 0, 0, 0.95),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
     overflow: hidden;
   }
-  
+
   .bottom-nav {
     position: absolute;
     left: 0;
+    right: 0;
     transform: none;
-    border-bottom-left-radius: 28px;
-    border-bottom-right-radius: 28px;
+    border-bottom-left-radius: 34px;
+    border-bottom-right-radius: 34px;
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

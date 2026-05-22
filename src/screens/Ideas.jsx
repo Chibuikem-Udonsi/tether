@@ -10,16 +10,18 @@ export default function Ideas() {
   ];
 
   return (
-    <div className="screen-pad">
-      <h1 className="screen-title">Ideas</h1>
+    <div>
+      <div className="screen-header">
+        <div className="screen-title">Ideas</div>
+        <div className="screen-subtitle">dump everything here</div>
+      </div>
 
-      <div style={{ marginBottom: 'var(--space-lg)' }}>
+      <div className="screen-pad">
         {ideas.map((idea, idx) => (
           <IdeaItem key={idx} {...idea} />
         ))}
+        <AddButton label="capture idea" />
       </div>
-
-      <AddButton label="add idea" />
     </div>
   );
 }

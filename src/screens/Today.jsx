@@ -1,6 +1,8 @@
 import TaskCard from '../components/TaskCard.jsx';
 import AddButton from '../components/AddButton.jsx';
 
+const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
 export default function Today() {
   const tasks = [
     { text: "Draft weekly project report", done: true, doneAt: "2:34 pm", tag: "project" },
@@ -11,16 +13,18 @@ export default function Today() {
   ];
 
   return (
-    <div className="screen-pad">
-      <h1 className="screen-title">Today</h1>
-      
-      <div style={{ marginBottom: 'var(--space-lg)' }}>
+    <div>
+      <div className="screen-header">
+        <div className="screen-title">Today</div>
+        <div className="screen-subtitle">{today}</div>
+      </div>
+
+      <div className="screen-pad">
         {tasks.map((task, idx) => (
           <TaskCard key={idx} {...task} />
         ))}
+        <AddButton label="add task" />
       </div>
-
-      <AddButton label="add task" />
     </div>
   );
 }

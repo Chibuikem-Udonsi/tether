@@ -10,16 +10,18 @@ export default function Deadlines() {
   ];
 
   return (
-    <div className="screen-pad">
-      <h1 className="screen-title">Deadlines</h1>
+    <div>
+      <div className="screen-header">
+        <div className="screen-title">Deadlines</div>
+        <div className="screen-subtitle">coming up soonest</div>
+      </div>
 
-      <div style={{ marginBottom: 'var(--space-lg)' }}>
+      <div className="screen-pad">
         {deadlines.map((deadline, idx) => (
           <DeadlineRow key={idx} {...deadline} />
         ))}
+        <AddButton label="add deadline" />
       </div>
-
-      <AddButton label="add deadline" />
     </div>
   );
 }

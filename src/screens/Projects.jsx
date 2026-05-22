@@ -3,23 +3,25 @@ import AddButton from '../components/AddButton.jsx';
 
 export default function Projects() {
   const projects = [
-    { name: "Heimdal", color: "project", nextMilestone: "Launch beta test environment" },
-    { name: "HAPS", color: "study", nextMilestone: "Complete wind tunnel data analysis" },
-    { name: "Kamsi app", color: "media", nextMilestone: "Integrate dashboard screens" },
-    { name: "Mum's design", color: "family", nextMilestone: "Review kitchen layout designs" }
+    { name: "Heimdal", color: "project", nextMilestone: "finalize CAD model" },
+    { name: "HAPS", color: "study", nextMilestone: "submit form" },
+    { name: "Kamsi app", color: "media", nextMilestone: "M3 backend wiring" },
+    { name: "Mum's design", color: "family", nextMilestone: "get brief from her" }
   ];
 
   return (
-    <div className="screen-pad">
-      <h1 className="screen-title">Projects</h1>
+    <div>
+      <div className="screen-header">
+        <div className="screen-title">Projects</div>
+        <div className="screen-subtitle">{projects.length} active</div>
+      </div>
 
-      <div style={{ marginBottom: 'var(--space-lg)' }}>
+      <div className="screen-pad">
         {projects.map((project, idx) => (
           <ProjectCard key={idx} {...project} />
         ))}
+        <AddButton label="add project" />
       </div>
-
-      <AddButton label="add project" />
     </div>
   );
 }
