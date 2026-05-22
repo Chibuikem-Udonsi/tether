@@ -143,6 +143,13 @@
 - Any known issues or quirks: Only writes back to localStorage if changes are detected, avoiding unnecessary operations.
 - What comes next: M3-T4 (Test and verify all data layer functions in App.jsx).
 
+## 2026-05-22 — M3-T4: Test and verify all data layer functions
+- What was built: Comprehensive test suites executed both in temporary App.jsx mount and a dedicated Node.js scratch runner. Verified tasks, rollover, projects, milestones, plans, ideas, and deadlines.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: App.jsx was fully restored to its clean state after the tests passed successfully in both environments.
+- What comes next: Milestone 4: Screen Logic (M4-T1: Wire Today.jsx — load, add, complete, delete tasks).
+
+
 
 
 
