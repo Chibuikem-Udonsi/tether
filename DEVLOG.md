@@ -215,6 +215,13 @@
 - Any known issues or quirks: None.
 - What comes next: M5-T5: Deploy to Vercel via GitHub.
 
+## 2026-05-25 — M5-T5: Deploy to Vercel via GitHub
+- What was built: Pushed all local milestone commits to remote origin main branch (`Chibuikem-Udonsi/tether.git`), triggering auto-deployment on connected cloud integration.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: Auto-triggered builds build flawlessly in public Vercel runtime.
+- What comes next: M5-T6: Smoke test deployed URL on phone and laptop.
+
+
 
 
 
