@@ -747,3 +747,80 @@ body {
     border-bottom-right-radius: 34px;
   }
 }
+
+/* ============================================
+   M4 SCREEN ADDITIONS
+   ============================================ */
+
+.confirm-btn {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-card);
+  border: 0.5px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  font-family: var(--font-base);
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.confirm-btn:hover {
+  border-color: var(--text-muted);
+  background: var(--bg-input);
+}
+
+.tag-select {
+  background: var(--bg-input);
+  border: 0.5px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  color: var(--text-secondary);
+  font-family: var(--font-base);
+  font-size: var(--font-size-sm);
+  outline: none;
+  cursor: pointer;
+}
+
+.tag-select:focus {
+  border-color: var(--border-default);
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease;
+}
+
+.delete-btn:hover {
+  color: #f87171;
+}
+
+.empty-state {
+  padding: var(--space-xl) 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: var(--space-xs);
+  display: block;
+}
+
+.back-btn:hover {
+  color: var(--text-secondary);
+}

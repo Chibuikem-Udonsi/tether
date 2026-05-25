@@ -149,6 +149,13 @@
 - Any known issues or quirks: App.jsx was fully restored to its clean state after the tests passed successfully in both environments.
 - What comes next: Milestone 4: Screen Logic (M4-T1: Wire Today.jsx — load, add, complete, delete tasks).
 
+## 2026-05-25 — M4-T1: Wire Today.jsx — core task operations
+- What was built: Replaced mock tasks in Today.jsx with live data. Added checkbox toggling with completions timestamps ("h:mm am/pm"), task deletion, and inline text + tag input row with confirming/canceling states.
+- Files created or modified: `src/screens/Today.jsx`, `src/components/TaskCard.jsx`, `src/index.css`, `DEVLOG.md` (modified).
+- Any known issues or quirks: Used lazy state initialization `useState(() => getTasks())` to bypass ESLint rule `react-hooks/set-state-in-effect` and speed up initial render.
+- What comes next: M4-T2: Wire Today.jsx — rollover on app load.
+
+
 
 
 

@@ -1,15 +1,15 @@
 import Tag from './Tag.jsx';
 
-export default function TaskCard({ text, done, tag, doneAt, rolledOver }) {
+export default function TaskCard({ text, done, tag, doneAt, rolledOver, onToggle, onDelete }) {
   return (
     <div className={`task-card ${done ? 'done' : ''}`}>
       <div className="task-left">
-        <div className="task-checkbox-container">
+        <div className="task-checkbox-container" onClick={onToggle}>
           <input
             type="checkbox"
             className="task-checkbox"
             checked={done}
-            readOnly
+            onChange={onToggle}
           />
           <div className={`custom-checkbox ${done ? 'checked' : ''}`}>
             {done && (
@@ -41,7 +41,13 @@ export default function TaskCard({ text, done, tag, doneAt, rolledOver }) {
         ) : (
           tag && <Tag label={tag} />
         )}
+        {onDelete && (
+          <button className="delete-btn" onClick={(e) => { e.stopPropagation(); onDelete(); }} title="Delete task">
+            &times;
+          </button>
+        )}
       </div>
     </div>
   );
 }
+
