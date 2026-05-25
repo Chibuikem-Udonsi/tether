@@ -185,6 +185,13 @@
 - Any known issues or quirks: None.
 - What comes next: M4-T7: Wire Deadlines.jsx — deadline operations.
 
+## 2026-05-25 — M4-T7: Wire Deadlines.jsx — deadline operations
+- What was built: Replaced mock data in Deadlines.jsx with live data. Added deadline additions with native mobile-friendly HTML5 date pickers, dynamic live `daysLeft` calculations on render, chronological proximity sorting, done checkbox toggling (sending to Completed bottom list), deletion, and empty states.
+- Files created or modified: `src/screens/Deadlines.jsx`, `src/components/DeadlineRow.jsx`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: Milestone 5: PWA + Deploy (M5-T1: Install and configure vite-plugin-pwa).
+
+
 
 
 
