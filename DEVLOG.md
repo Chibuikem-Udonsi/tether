@@ -161,6 +161,13 @@
 - Any known issues or quirks: Runs exactly once per mount and operates directly in the background before rendering screens.
 - What comes next: M4-T3: Wire Plan.jsx — goal operations.
 
+## 2026-05-25 — M4-T3: Wire Plan.jsx — add, update, delete goals
+- What was built: Replaced hardcoded goals in Plan.jsx with live storage. Implemented tab toggling, incremental progress controls (+/- 10), checking off/reopening goals, empty states, and additions.
+- Files created or modified: `src/screens/Plan.jsx`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: M4-T4: Wire Projects.jsx — project list.
+
+
 
 
 
