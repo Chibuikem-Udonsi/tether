@@ -191,6 +191,13 @@
 - Any known issues or quirks: None.
 - What comes next: Milestone 5: PWA + Deploy (M5-T1: Install and configure vite-plugin-pwa).
 
+## 2026-05-25 — M5-T1: Install and configure vite-plugin-pwa
+- What was built: Installed `vite-plugin-pwa` developer dependency and configured `vite.config.js` with auto-updates, standalone window display settings, caching policies, and icons configuration.
+- Files created or modified: `package.json`, `package-lock.json`, `vite.config.js`, `DEVLOG.md` (modified).
+- Any known issues or quirks: Configured registerType: 'autoUpdate' for seamless caching updates.
+- What comes next: M5-T2: Create app icons at public/icons/.
+
+
 
 
 
