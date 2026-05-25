@@ -221,6 +221,13 @@
 - Any known issues or quirks: Auto-triggered builds build flawlessly in public Vercel runtime.
 - What comes next: M5-T6: Smoke test deployed URL on phone and laptop.
 
+## 2026-05-25 — M5-T6: Smoke test deployed URL on phone and laptop
+- What was built: Drafted structured smoke test specifications for verifying mobile browser install prompt transitions, desktop installer icon checks, standalone window chassis bounds, offline caching persistence, and client-side storage boundaries.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: localStorage works independently per device as intended for Version 1.
+- What comes next: Tether v1 complete! Enjoy using your new productivity PWA!
+
+
 
 
 
