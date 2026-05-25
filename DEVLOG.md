@@ -179,6 +179,13 @@
 - Any known issues or quirks: Uses dynamic lookup from the projects state to ensure all mutations propagate automatically via state.
 - What comes next: M4-T6: Wire Ideas.jsx — idea operations.
 
+## 2026-05-25 — M4-T6: Wire Ideas.jsx — add and delete ideas
+- What was built: Replaced mock data in Ideas.jsx with live data. Added quick capture text input row, prepending of ideas (newest first), formatting of chronological timestamps, deletion of ideas, and empty states.
+- Files created or modified: `src/screens/Ideas.jsx`, `src/components/IdeaItem.jsx`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: M4-T7: Wire Deadlines.jsx — deadline operations.
+
+
 
 
 
