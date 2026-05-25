@@ -155,6 +155,13 @@
 - Any known issues or quirks: Used lazy state initialization `useState(() => getTasks())` to bypass ESLint rule `react-hooks/set-state-in-effect` and speed up initial render.
 - What comes next: M4-T2: Wire Today.jsx — rollover on app load.
 
+## 2026-05-25 — M4-T2: Wire rollover — call runRollover on app mount
+- What was built: Imported and connected `runRollover()` inside `App.jsx` under a mount `useEffect` hook to automatically migrate unfinished tasks from prior dates to today when the application boots up.
+- Files created or modified: `src/App.jsx`, `DEVLOG.md` (modified).
+- Any known issues or quirks: Runs exactly once per mount and operates directly in the background before rendering screens.
+- What comes next: M4-T3: Wire Plan.jsx — goal operations.
+
+
 
 
 
