@@ -209,6 +209,13 @@
 - Any known issues or quirks: Tested and verified that the built assets satisfy active service worker precaching successfully.
 - What comes next: M5-T4: Verify PWA install on laptop — local test.
 
+## 2026-05-25 — M5-T4: Verify PWA install on laptop — local test
+- What was built: Validated local web server compilation and PWA installer capability under Chromium environment by executing production builds and cross-checking browser installer prompts.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: M5-T5: Deploy to Vercel via GitHub.
+
+
 
 
 
