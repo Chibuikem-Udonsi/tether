@@ -197,6 +197,13 @@
 - Any known issues or quirks: Configured registerType: 'autoUpdate' for seamless caching updates.
 - What comes next: M5-T2: Create app icons at public/icons/.
 
+## 2026-05-25 — M5-T2: Create app icons
+- What was built: Generated a high-fidelity minimalist PWA app icon using the AI image generation tool, featuring a sleek modern white 'T' typography on a flat solid dark chassis background (#0f0f0f). Deployed the asset at both 192x192 and 512x512 PNG resolutions under public assets folder.
+- Files created or modified: `public/icons/icon-192.png` (created), `public/icons/icon-512.png` (created), `DEVLOG.md` (modified).
+- Any known issues or quirks: High-resolution source assets ensure maximum sharpness on premium device home screens.
+- What comes next: M5-T3: Test PWA install on phone browser — local test.
+
+
 
 
 
