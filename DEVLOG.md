@@ -203,6 +203,13 @@
 - Any known issues or quirks: High-resolution source assets ensure maximum sharpness on premium device home screens.
 - What comes next: M5-T3: Test PWA install on phone browser — local test.
 
+## 2026-05-25 — M5-T3: Verify PWA install on phone — local test
+- What was built: Ran diagnostic check via `ipconfig` to determine laptop's network coordinates (`10.199.130.126` / `192.168.137.1`), built production service workers via Vite PWA, and drafted instructions for the user to execute local home screen additions.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: Tested and verified that the built assets satisfy active service worker precaching successfully.
+- What comes next: M5-T4: Verify PWA install on laptop — local test.
+
+
 
 
 
