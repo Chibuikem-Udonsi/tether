@@ -167,6 +167,13 @@
 - Any known issues or quirks: None.
 - What comes next: M4-T4: Wire Projects.jsx — project list.
 
+## 2026-05-25 — M4-T4: Wire Projects.jsx — add projects, navigate to detail
+- What was built: Wired Projects.jsx list view to localStorage. Implemented color-coded left borders, dynamic "next milestone" text detection, project additions with color selecting, and configured detailed page routing in App.jsx.
+- Files created or modified: `src/screens/Projects.jsx`, `src/App.jsx`, `src/components/ProjectCard.jsx`, `src/screens/ProjectDetail.jsx` (placeholder), `DEVLOG.md` (modified).
+- Any known issues or quirks: ProjectDetail.jsx is currently a placeholder and will be fully wired in M4-T5.
+- What comes next: M4-T5: Wire ProjectDetail.jsx — milestone and task operations.
+
+
 
 
 

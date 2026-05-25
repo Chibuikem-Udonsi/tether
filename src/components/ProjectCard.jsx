@@ -6,13 +6,14 @@ const colorMap = {
   media: 'var(--tag-media-text)',
 };
 
-export default function ProjectCard({ name, color, nextMilestone }) {
+export default function ProjectCard({ name, color, nextMilestone, onClick }) {
   const accentColor = colorMap[color?.toLowerCase()] || 'var(--text-secondary)';
 
   return (
     <div 
       className="project-card" 
       style={{ borderLeft: `3px solid ${accentColor}` }}
+      onClick={onClick}
     >
       <div className="project-card-header">
         <span className="project-card-name">{name}</span>

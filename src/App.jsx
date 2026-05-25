@@ -2,32 +2,66 @@ import { useState, useEffect } from 'react';
 import Today from './screens/Today.jsx';
 import Plan from './screens/Plan.jsx';
 import Projects from './screens/Projects.jsx';
+import ProjectDetail from './screens/ProjectDetail.jsx';
 import Ideas from './screens/Ideas.jsx';
 import Deadlines from './screens/Deadlines.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import { runRollover } from './data/rollover.js';
 
-const screenMap = {
-  today: <Today />,
-  plan: <Plan />,
-  projects: <Projects />,
-  ideas: <Ideas />,
-  deadlines: <Deadlines />,
-};
-
 export default function App() {
   const [activeScreen, setActiveScreen] = useState('today');
+  const [activeProject, setActiveProject] = useState(null);
 
   useEffect(() => {
     runRollover();
   }, []);
 
+  const renderScreen = () => {
+    switch (activeScreen) {
+      case 'today':
+        return <Today />;
+      case 'plan':
+        return <Plan />;
+      case 'projects':
+        return (
+          <Projects 
+            onSelectProject={(project) => {
+              setActiveProject(project);
+              setActiveScreen('project-detail');
+            }} 
+          />
+        );
+      case 'project-detail':
+        return (
+          <ProjectDetail 
+            project={activeProject}
+            onBack={() => {
+              setActiveProject(null);
+              setActiveScreen('projects');
+            }}
+          />
+        );
+      case 'ideas':
+        return <Ideas />;
+      case 'deadlines':
+        return <Deadlines />;
+      default:
+        return <Today />;
+    }
+  };
+
   return (
     <div className="app-shell">
       <div className="screen-content">
-        {screenMap[activeScreen]}
+        {renderScreen()}
       </div>
-      <BottomNav active={activeScreen} onChange={setActiveScreen} />
+      <BottomNav 
+        active={activeScreen === 'project-detail' ? 'projects' : activeScreen} 
+        onChange={(scr) => {
+          setActiveProject(null);
+          setActiveScreen(scr);
+        }} 
+      />
     </div>
   );
 }
