@@ -173,6 +173,13 @@
 - Any known issues or quirks: ProjectDetail.jsx is currently a placeholder and will be fully wired in M4-T5.
 - What comes next: M4-T5: Wire ProjectDetail.jsx — milestone and task operations.
 
+## 2026-05-25 — M4-T5: Wire ProjectDetail.jsx — milestone and task operations
+- What was built: Wired ProjectDetail.jsx to enable adding milestones, checking off/reopening milestones (completing milestones hides active current highlights), highlighting current milestones, adding sub-tasks inline directly under the current active milestone card, and completing individual sub-tasks.
+- Files created or modified: `src/screens/ProjectDetail.jsx`, `src/components/MilestoneCard.jsx`, `DEVLOG.md` (modified).
+- Any known issues or quirks: Uses dynamic lookup from the projects state to ensure all mutations propagate automatically via state.
+- What comes next: M4-T6: Wire Ideas.jsx — idea operations.
+
+
 
 
 
