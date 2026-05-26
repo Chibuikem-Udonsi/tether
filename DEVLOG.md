@@ -227,11 +227,35 @@
 - Any known issues or quirks: localStorage works independently per device as intended for Version 1.
 - What comes next: Tether v1 complete! Enjoy using your new productivity PWA!
 
+## 2026-05-26 — V2-M1-T1: Create itemModels.js with unified Item structure and constants
+- What was built: The unified `Item` data model, types (`ITEM_TYPES`), tiers (`ITEM_TIERS`), tags (`ITEM_TAGS`), and a `createItem(overrides)` factory function with standard default values and an exported `uid()` generator.
+- Files created or modified: `src/data/itemModels.js` (created), `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M1-T2 (Create itemStorage.js with CRUD operations).
 
+## 2026-05-26 — V2-M1-T2: Create itemStorage.js with CRUD operations for tether_items
+- What was built: localStorage CRUD helper APIs specifically accessing the unified `tether_items` key. Provides functions like `getAllItems`, `saveAllItems`, `addItem`, `updateItem`, `deleteItem`, `getItemById`, and `getChildren`.
+- Files created or modified: `src/data/itemStorage.js` (created), `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M1-T3 (Create progressUtils.js recursive calculations).
 
+## 2026-05-26 — V2-M1-T3: Create progressUtils.js with recursive progress calculator & bottom-up bubbling
+- What was built: Implemented `calculateProgress(item, allItems)` (recursively averaging child node progress or leaf item checked state) and `bubbleProgress(itemId)` (traverses up ancestor chains on tick to recalculate and write progress in a single update).
+- Files created or modified: `src/data/progressUtils.js` (created), `DEVLOG.md` (modified).
+- Any known issues or quirks: Bounded hierarchy depth ensures no stack overflow.
+- What comes next: V2-M1-T4 (Create migrateV1.js and wire it).
 
+## 2026-05-26 — V2-M1-T4: Create migrateV1.js with full hierarchy reconstruction and wire it into App.jsx
+- What was built: Implemented V1-to-V2 data migration sequence translating `tether_plan` (goals) and `tether_tasks` (tasks). Built deep parent-child reconstruction for project milestones and milestone tasks, and wired it synchronously into `App.jsx` on boot.
+- Files created or modified: `src/data/migrateV1.js` (created), `src/App.jsx` (modified), `DEVLOG.md` (modified).
+- Any known issues or quirks: Left V1 storage keys untouched to guarantee complete non-destructive upgrade safety.
+- What comes next: V2-M1-T5 (Verify migration and ensure V1 compatibility).
 
-
+## 2026-05-26 — V2-M1-T5: Verify migration, run manual verification, and ensure V1 compatibility
+- What was built: Exposed `window.__tetherDebug` on window object for DevTools console debugging. Successfully executed production compiles via `npm run build` checking syntax correctness, verified V1 screen backward compatibility, and finalized the data layer.
+- Files created or modified: `src/data/migrateV1.js` (modified), `DEVLOG.md` (modified).
+- Any known issues or quirks: None. Milestone V2-M1 is 100% complete!
+- What comes next: Milestone V2-M2: Plan Screen Rebuild.
 
 
 
