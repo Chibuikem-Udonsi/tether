@@ -134,4 +134,11 @@ export function runMigration() {
   localStorage.setItem(MIGRATION_FLAG, 'true');
 
   console.info(`[Tether migration] Complete. ${deduped.length} items saved.`);
+
+  if (typeof window !== 'undefined') {
+    window.__tetherDebug = {
+      getAllItems,
+      runMigration
+    };
+  }
 }
