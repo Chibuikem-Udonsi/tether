@@ -7,6 +7,12 @@ import Ideas from './screens/Ideas.jsx';
 import Deadlines from './screens/Deadlines.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import { runRollover } from './data/rollover.js';
+import { isMigrated, runMigration } from './data/migrateV1.js';
+
+// Run once on boot before rendering
+if (!isMigrated()) {
+  runMigration();
+}
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState('today');
