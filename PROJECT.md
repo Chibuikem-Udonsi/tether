@@ -64,71 +64,52 @@ A minimal, fast, dark-themed PWA that feels like a natural extension of how Kams
 
 ## Data Models
 
-### Task
-```
+### Item (Unified Hierarchy Type)
+```js
 {
-  id: string (timestamp),
-  text: string,
-  done: boolean,
-  doneAt: string | null,     // "2:34 pm" when checked off
-  date: string,              // "YYYY-MM-DD" — which day this task belongs to
-  tag: string,               // "project" | "study" | "errand" | "family" | "media"
-  rolledOver: boolean        // true if carried from a previous day
+  id: string,              // uid() — unique identifier
+  title: string,           // the name of the item
+  type: string,            // "goal" | "project" | "milestone" | "task"
+  tier: string | null,     // "month" | "week" | "day" | null
+                           // goals always have a tier
+                           // projects have null tier until converted to a goal
+                           // milestones inherit tier from parent
+                           // tasks always have tier: "day"
+  parentId: string | null, // ID of parent Item — null if top level
+  childIds: string[],      // IDs of direct children
+  done: boolean,           // completion state
+  progress: number,        // 0-100 — auto-calculated from children, never manual
+  doneAt: string | null,   // "2:34 pm" — set when done: true
+  date: string | null,     // "YYYY-MM-DD" — only for tasks (tier: "day")
+  dueDate: string | null,  // "YYYY-MM-DD" — deadline attached to this item
+  tag: string | null,      // "project" | "study" | "errand" | "family" | "media"
+  rolledOver: boolean,     // true if task was rolled from a previous day
+  sourceId: string | null, // ID of the Idea this item was converted from
+  notes: string | null,    // optional description or context
+  createdAt: string,       // ISO timestamp
 }
 ```
 
-### Project
-```
-{
-  id: string (timestamp),
-  name: string,
-  color: string,             // one of the tag color keys
-  milestones: [
-    {
-      id: string,
-      title: string,
-      done: boolean,
-      current: boolean,      // highlighted as active milestone
-      tasks: [
-        {
-          id: string,
-          text: string,
-          done: boolean
-        }
-      ]
-    }
-  ]
-}
-```
-
-### Plan Goal
-```
+### Idea (Unstructured Captures)
+```js
 {
   id: string,
   text: string,
-  tier: "week" | "month",
-  progress: number,          // 0–100, manually set
-  done: boolean
+  createdAt: string,       // ISO timestamp
+  converted: boolean,      // true once converted to an Item
+  convertedTo: string | null // ID of the Item it became
 }
 ```
 
-### Idea
-```
-{
-  id: string,
-  text: string,
-  createdAt: string          // ISO timestamp
-}
-```
-
-### Deadline
-```
+### Deadline (Constraints)
+```js
 {
   id: string,
   title: string,
   dueDate: string,           // "YYYY-MM-DD"
   tag: string,
   done: boolean,
+  itemId: string | null,     // ID of the linked Item (if any)
   daysLeft: number           // computed on render, not stored
 }
 ```
@@ -137,12 +118,10 @@ A minimal, fast, dark-themed PWA that feels like a natural extension of how Kams
 
 ## localStorage Keys
 
-```
-tether_tasks          → Task[]
-tether_projects       → Project[]
-tether_plan           → PlanGoal[]
-tether_ideas          → Idea[]
-tether_deadlines      → Deadline[]
+```js
+tether_items      → Item[]       // Everything in the hierarchy (goals, projects, milestones, tasks)
+tether_ideas      → Idea[]       // Unstructured captures (unchanged from V1)
+tether_deadlines  → Deadline[]   // Constraints with due dates (unchanged from V1)
 ```
 
 ---
@@ -180,6 +159,8 @@ tether_deadlines      → Deadline[]
 
 ## Milestones
 
+### V1 Milestones (COMPLETE)
+
 | Milestone | Scope |
 |---|---|
 | M1 — Shell & Nav | Vite + React setup, bottom nav, 5 empty screens, dark theme CSS variables, global layout |
@@ -187,6 +168,18 @@ tether_deadlines      → Deadline[]
 | M3 — Data Layer | localStorage read/write for all 5 data types, data model helpers, rollover logic |
 | M4 — Screen Logic | Wire every screen to data layer — full functionality across all 5 screens |
 | M5 — PWA + Deploy | manifest.json, service worker, Vite PWA plugin, install test on phone + laptop, Vercel deploy |
+
+### V2 Milestones
+
+| Milestone | Scope |
+|---|---|
+| M1 — New data layer | itemStorage.js, itemModels.js, progressUtils.js, and migration script for V1 data |
+| M2 — Plan screen rebuild | Goals as Items with auto progress, weekly/monthly tabs with real nesting, remove manual +/- buttons |
+| M3 — Projects screen rebuild | Projects as Items, convert project to goal flow, milestones and tasks fully nested |
+| M4 — Today screen upgrade | Tasks from Items, "from" tag showing parent, press and hold to reopen, end of day rollover prompt |
+| M5 — Ideas conversion flow | Convert idea to goal/project/milestone, conversion animation, voice input (basic) |
+| M6 — UI overhaul | Modern AI app aesthetic across all screens, micro-animations on all interactions, richer screen headers, adding anything feels satisfying |
+| M7 — Deadlines upgrade | Plain text input with AI parsing, link deadlines to Items, escalating notification logic |
 
 ---
 
