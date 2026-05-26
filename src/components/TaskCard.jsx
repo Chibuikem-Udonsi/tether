@@ -4,7 +4,7 @@ export default function TaskCard({ text, done, tag, doneAt, rolledOver, onToggle
   return (
     <div className={`task-card ${done ? 'done' : ''}`}>
       <div className="task-left">
-        <div className="task-checkbox-container" onClick={onToggle}>
+        <div className="task-checkbox-container">
           <input
             type="checkbox"
             className="task-checkbox"
@@ -42,7 +42,11 @@ export default function TaskCard({ text, done, tag, doneAt, rolledOver, onToggle
           tag && <Tag label={tag} />
         )}
         {onDelete && (
-          <button className="delete-btn" onClick={(e) => { e.stopPropagation(); onDelete(); }} title="Delete task">
+          <button
+            className="delete-btn"
+            onClick={(e) => { e.stopPropagation(); onDelete(); }}
+            title="Delete task"
+          >
             &times;
           </button>
         )}
@@ -50,4 +54,3 @@ export default function TaskCard({ text, done, tag, doneAt, rolledOver, onToggle
     </div>
   );
 }
-
