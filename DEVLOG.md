@@ -257,14 +257,9 @@
 - Any known issues or quirks: None. Milestone V2-M1 is 100% complete!
 - What comes next: Milestone V2-M2: Plan Screen Rebuild.
 
-
-
-
-
-
-
-
-
-
-
+## 2026-05-27 — V2-M2: Plan screen rebuild
+- What was built: Completely rebuilt Plan.jsx to use the V2 unified Item hierarchy. Implemented 3-level expandable list view (Goals -> Milestones -> Tasks). Sub-items can be added inline with dynamic inputs that automatically resolve their type (milestones under goals, tasks under milestones). Toggling sub-items or goals propagates progress up the ancestor chain automatically. Deleted manual +/- progress buttons, handleAdjustProgress, useEffect save block, and old storage imports.
+- Files created or modified: `src/screens/Plan.jsx`, `src/index.css` (modified), `DEVLOG.md` (modified).
+- Any known issues or quirks: None. Passes npm run build cleanly.
+- What comes next: Milestone V2-M3: Projects screen rebuild.
 
