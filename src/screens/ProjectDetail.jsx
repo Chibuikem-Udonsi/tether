@@ -1,163 +1,177 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import MilestoneCard from '../components/MilestoneCard.jsx';
 import AddButton from '../components/AddButton.jsx';
-import { getProjects, saveProjects } from '../data/storage.js';
-import { createMilestone, createMilestoneTask } from '../data/models.js';
+import { getAllItems, addItem, updateItem } from '../data/itemStorage.js';
+import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
+import { bubbleProgress } from '../data/progressUtils.js';
 
 export default function ProjectDetail({ project, onBack }) {
-  const [projects, setProjects] = useState(() => getProjects());
+  const [allItems, setAllItems] = useState(() => getAllItems());
   const [showInput, setShowInput] = useState(false);
   const [inputText, setInputText] = useState('');
 
-  // Save to storage whenever projects list changes
-  useEffect(() => {
-    if (projects.length >= 0) {
-      saveProjects(projects);
-    }
-  }, [projects]);
+  // Sync memory state with localStorage
+  function syncItems() {
+    setAllItems(getAllItems());
+  }
 
   if (!project) return null;
 
-  // Derive the active project from the saved state to ensure live updates
-  const currentProject = projects.find(p => p.id === project.id) || project;
+  // Retrieve project from live items list to support real-time updates
+  const currentProject = allItems.find(p => p.id === project.id) || project;
 
-  // Helper to update the project in the state array
-  function updateProject(updatedProject) {
-    setProjects(prev => prev.map(p => p.id === updatedProject.id ? updatedProject : p));
-  }
+  // Retrieve and order milestones belonging to this project
+  const projectMilestones = allItems.filter(
+    i => i.parentId === currentProject.id && i.type === ITEM_TYPES.MILESTONE
+  );
+  
+  // Sort according to parent's childIds array
+  const orderedMilestones = currentProject.childIds
+    ? currentProject.childIds.map(id => projectMilestones.find(m => m.id === id)).filter(Boolean)
+    : projectMilestones;
+  
+  // Append any that might be missing from childIds
+  const leftoverMilestones = projectMilestones.filter(
+    m => !currentProject.childIds || !currentProject.childIds.includes(m.id)
+  );
+  const finalMilestones = [...orderedMilestones, ...leftoverMilestones];
 
   // Add a milestone to the project
   function handleAddMilestone() {
     if (!inputText.trim()) return;
-    const newMilestone = createMilestone({ title: inputText.trim() });
     
-    // Set the first milestone as current automatically
-    if (!currentProject.milestones || currentProject.milestones.length === 0) {
-      newMilestone.current = true;
-    }
-
-    const updatedProject = {
-      ...currentProject,
-      milestones: [...(currentProject.milestones || []), newMilestone]
-    };
+    const milestone = createItem({
+      title: inputText.trim(),
+      type: ITEM_TYPES.MILESTONE,
+      tier: currentProject.tier, // inherits project's tier
+      parentId: currentProject.id,
+      current: finalMilestones.length === 0 // auto-set first milestone as current
+    });
     
-    updateProject(updatedProject);
+    addItem(milestone);
+    
+    updateItem(currentProject.id, {
+      childIds: [...(currentProject.childIds || []), milestone.id]
+    });
+    
     setInputText('');
     setShowInput(false);
+    syncItems();
   }
 
-  // Toggle milestone completion
+  // Toggle milestone completion done status
   function handleToggleMilestoneDone(milestoneId) {
-    const updatedMilestones = currentProject.milestones.map(m => {
-      if (m.id === milestoneId) {
-        const nextDone = !m.done;
-        return {
-          ...m,
-          done: nextDone,
-          // Remove active current highlight if marking completed
-          current: nextDone ? false : m.current
-        };
-      }
-      return m;
+    const milestone = allItems.find(i => i.id === milestoneId);
+    if (!milestone) return;
+
+    const nextDone = !milestone.done;
+    updateItem(milestoneId, {
+      done: nextDone,
+      current: nextDone ? false : milestone.current
     });
 
-    const updatedProject = {
-      ...currentProject,
-      milestones: updatedMilestones
-    };
-    updateProject(updatedProject);
+    bubbleProgress(milestoneId);
+    syncItems();
   }
 
-  // Set milestone as current
+  // Set a specific milestone as current/active
   function handleSetMilestoneCurrent(milestoneId) {
-    const updatedMilestones = currentProject.milestones.map(m => ({
-      ...m,
-      current: m.id === milestoneId
-    }));
-
-    const updatedProject = {
-      ...currentProject,
-      milestones: updatedMilestones
-    };
-    updateProject(updatedProject);
+    finalMilestones.forEach(m => {
+      updateItem(m.id, {
+        current: m.id === milestoneId
+      });
+    });
+    syncItems();
   }
 
-  // Add task to milestone
+  // Add task under milestone
   function handleAddTaskToMilestone(milestoneId, taskText) {
     if (!taskText.trim()) return;
-    const newTask = createMilestoneTask({ text: taskText.trim() });
     
-    const updatedMilestones = currentProject.milestones.map(m => {
-      if (m.id === milestoneId) {
-        return {
-          ...m,
-          tasks: [...(m.tasks || []), newTask]
-        };
-      }
-      return m;
+    const milestone = allItems.find(i => i.id === milestoneId);
+    if (!milestone) return;
+
+    const task = createItem({
+      title: taskText.trim(),
+      type: ITEM_TYPES.TASK,
+      tier: ITEM_TIERS.DAY,
+      date: new Date().toISOString().split('T')[0], // tasks under project milestones get today's date
+      parentId: milestoneId
     });
 
-    const updatedProject = {
-      ...currentProject,
-      milestones: updatedMilestones
-    };
-    updateProject(updatedProject);
-  }
+    addItem(task);
 
-  // Toggle milestone task checkoff status
-  function handleToggleMilestoneTask(milestoneId, taskId) {
-    const updatedMilestones = currentProject.milestones.map(m => {
-      if (m.id === milestoneId) {
-        const updatedTasks = m.tasks.map(t => {
-          if (t.id === taskId) {
-            return { ...t, done: !t.done };
-          }
-          return t;
-        });
-        return {
-          ...m,
-          tasks: updatedTasks
-        };
-      }
-      return m;
+    updateItem(milestoneId, {
+      childIds: [...(milestone.childIds || []), task.id]
     });
 
-    const updatedProject = {
-      ...currentProject,
-      milestones: updatedMilestones
-    };
-    updateProject(updatedProject);
+    bubbleProgress(task.id);
+    syncItems();
   }
 
-  const milestones = currentProject.milestones || [];
+  // Toggle milestone task checkoff
+  function handleToggleMilestoneTask(taskId) {
+    const task = allItems.find(i => i.id === taskId);
+    if (!task) return;
+
+    const nextDone = !task.done;
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+
+    updateItem(taskId, {
+      done: nextDone,
+      doneAt: nextDone ? timeStr : null
+    });
+
+    bubbleProgress(taskId);
+    syncItems();
+  }
 
   return (
     <div>
       {/* Screen header */}
       <div className="screen-header">
         <button className="back-btn" onClick={onBack}>← Projects</button>
-        <div className="screen-title">{currentProject.name}</div>
+        <div className="screen-title">{currentProject.title}</div>
       </div>
 
       <div className="screen-pad">
-        {milestones.length === 0 ? (
+        {finalMilestones.length === 0 ? (
           <div className="empty-state">
             <p>No milestones set for this project yet</p>
           </div>
         ) : (
-          milestones.map(milestone => (
-            <MilestoneCard
-              key={milestone.id}
-              title={milestone.title}
-              done={milestone.done}
-              current={milestone.current}
-              tasks={milestone.tasks}
-              onToggleDone={() => handleToggleMilestoneDone(milestone.id)}
-              onSetCurrent={() => handleSetMilestoneCurrent(milestone.id)}
-              onToggleTask={(taskId) => handleToggleMilestoneTask(milestone.id, taskId)}
-              onAddTask={(text) => handleAddTaskToMilestone(milestone.id, text)}
-            />
-          ))
+          finalMilestones.map(milestone => {
+            // Find and order tasks for this milestone
+            const milestoneTasks = allItems.filter(
+              i => i.parentId === milestone.id && i.type === ITEM_TYPES.TASK
+            );
+            const orderedTasks = milestone.childIds
+              ? milestone.childIds.map(id => milestoneTasks.find(t => t.id === id)).filter(Boolean)
+              : milestoneTasks;
+            const leftoverTasks = milestoneTasks.filter(
+              t => !milestone.childIds || !milestone.childIds.includes(t.id)
+            );
+            const finalTasks = [...orderedTasks, ...leftoverTasks].map(t => ({
+              id: t.id,
+              text: t.title, // map title to text for MilestoneCard UI compatibility
+              done: t.done
+            }));
+
+            return (
+              <MilestoneCard
+                key={milestone.id}
+                title={milestone.title}
+                done={milestone.done}
+                current={milestone.current}
+                tasks={finalTasks}
+                onToggleDone={() => handleToggleMilestoneDone(milestone.id)}
+                onSetCurrent={() => handleSetMilestoneCurrent(milestone.id)}
+                onToggleTask={(taskId) => handleToggleMilestoneTask(taskId)}
+                onAddTask={(text) => handleAddTaskToMilestone(milestone.id, text)}
+              />
+            );
+          })
         )}
 
         {showInput ? (
