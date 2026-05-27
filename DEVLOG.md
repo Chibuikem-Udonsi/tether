@@ -263,3 +263,10 @@
 - Any known issues or quirks: None. Passes npm run build cleanly.
 - What comes next: Milestone V2-M3: Projects screen rebuild.
 
+## 2026-05-27 — V2-M3: Projects screen rebuild
+- What was built: Completely rebuilt Projects.jsx and ProjectDetail.jsx to use the V2 unified Item data layer (`tether_items`). Implemented the convert-to-goal flow promoting projects to weekly or monthly goals via `tier` properties. Rebuilt the milestone and milestone task management in ProjectDetail.jsx so that they are created as V2 Items under `tether_items`, ensuring that toggling tasks or milestones auto-calculates progress and bubbles it up to the project list level. Adjusted Plan.jsx filtering and child creation to fully support converted projects.
+- Files created or modified: `src/screens/Projects.jsx`, `src/screens/ProjectDetail.jsx`, `src/screens/Plan.jsx`, `src/index.css` (modified), `DEVLOG.md` (modified).
+- Any known issues or quirks: None. Builds and lints flawlessly with zero warnings.
+- What comes next: Milestone V2-M4: Today screen upgrade.
+
+
