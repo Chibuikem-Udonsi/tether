@@ -6,11 +6,15 @@ import { createIdea } from '../data/models.js';
 import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
 import { addItem } from '../data/itemStorage.js';
 
+const speechSupported = 'SpeechRecognition' in window ||
+                        'webkitSpeechRecognition' in window;
+
 export default function Ideas() {
   const [ideas, setIdeas] = useState(() => getIdeas());
   const [showInput, setShowInput] = useState(false);
   const [inputText, setInputText] = useState('');
   const [convertingIdea, setConvertingIdea] = useState(null);
+  const [isListening, setIsListening] = useState(false);
 
   // Save to storage whenever ideas list changes
   useEffect(() => {
@@ -66,6 +70,35 @@ export default function Ideas() {
     setConvertingIdea(null);
   }
 
+  // Voice input handler
+  function handleVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition ||
+                              window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setIsListening(true);
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setIsListening(false);
+      // Auto-submit the transcribed idea directly
+      if (transcript.trim()) {
+        const newIdea = createIdea({ text: transcript.trim() });
+        setIdeas(prev => [newIdea, ...prev]);
+      }
+    };
+
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend   = () => setIsListening(false);
+
+    recognition.start();
+  }
+
   return (
     <div>
       <div className="screen-header">
@@ -107,7 +140,18 @@ export default function Ideas() {
             <button className="confirm-btn" onClick={handleAdd}>Add</button>
           </div>
         ) : (
-          <AddButton label="capture idea" onClick={() => setShowInput(true)} />
+          <div style={{ display: 'flex', gap: 'var(--space-sm)', marginTop: 'var(--space-md)' }}>
+            <AddButton label="capture idea" onClick={() => setShowInput(true)} />
+            {speechSupported && (
+              <button
+                className={`voice-btn ${isListening ? 'listening' : ''}`}
+                onClick={handleVoiceInput}
+                title="Speak an idea"
+              >
+                {isListening ? '● listening...' : '🎙'}
+              </button>
+            )}
+          </div>
         )}
       </div>
 
