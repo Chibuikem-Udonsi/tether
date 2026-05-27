@@ -1,79 +1,145 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ProgressBar from '../components/ProgressBar.jsx';
 import AddButton from '../components/AddButton.jsx';
-import { getPlan, savePlan } from '../data/storage.js';
-import { createGoal } from '../data/models.js';
+import { getAllItems, addItem, updateItem, deleteItem } from '../data/itemStorage.js';
+import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
+import { calculateProgress, bubbleProgress } from '../data/progressUtils.js';
 
 export default function Plan() {
-  const [goals, setGoals] = useState(() => getPlan());
-  const [activeTab, setActiveTab] = useState('week');
+  const [allItems, setAllItems] = useState(() => getAllItems());
+  const [activeTab, setActiveTab] = useState('week'); // 'week' or 'month'
+  const [expandedIds, setExpandedIds] = useState(new Set());
+  
+  // Input state for adding a top-level goal
   const [showInput, setShowInput] = useState(false);
   const [inputText, setInputText] = useState('');
 
-  // Save to storage whenever goals change
-  useEffect(() => {
-    if (goals.length >= 0) {
-      savePlan(goals);
-    }
-  }, [goals]);
+  // Input state for adding a child to a specific parent (goal or milestone)
+  const [addingChildTo, setAddingChildTo] = useState(null); // parentId (string) or null
+  const [childInputText, setChildInputText] = useState('');
 
-  // Add goal handler
-  function handleAdd() {
-    if (!inputText.trim()) return;
-    const newGoal = createGoal({
-      text: inputText.trim(),
-      tier: activeTab
+  // Helper to sync the in-memory items from storage
+  function syncItems() {
+    setAllItems(getAllItems());
+  }
+
+  // Get direct children of a parent item
+  function getChildren(parentId) {
+    return allItems.filter(i => i.parentId === parentId);
+  }
+
+  // Toggle expand/collapse state for an item card/row
+  function toggleExpand(id) {
+    setExpandedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
     });
-    setGoals(prev => [...prev, newGoal]);
+  }
+
+  // Add a top-level goal handler
+  function handleAddGoal() {
+    if (!inputText.trim()) return;
+    const goal = createItem({
+      title: inputText.trim(),
+      type: ITEM_TYPES.GOAL,
+      tier: activeTab === 'week' ? ITEM_TIERS.WEEK : ITEM_TIERS.MONTH,
+      parentId: null,
+    });
+    addItem(goal);
     setInputText('');
     setShowInput(false);
+    syncItems();
   }
 
-  // Adjust progress by +/- 10
-  function handleAdjustProgress(id, amount) {
-    setGoals(prev =>
-      prev.map(goal => {
-        if (goal.id === id) {
-          const newProgress = Math.max(0, Math.min(100, goal.progress + amount));
-          return {
-            ...goal,
-            progress: newProgress,
-            done: newProgress === 100
-          };
-        }
-        return goal;
-      })
-    );
+  // Add milestone under goal, or task under milestone
+  function handleAddChild(parentId) {
+    if (!childInputText.trim()) return;
+    const parent = allItems.find(i => i.id === parentId);
+    if (!parent) return;
+
+    let childType;
+    let childTier;
+    let childDate = null;
+
+    if (parent.type === ITEM_TYPES.GOAL) {
+      childType = ITEM_TYPES.MILESTONE;
+      childTier = ITEM_TIERS.WEEK;
+    } else if (parent.type === ITEM_TYPES.MILESTONE) {
+      childType = ITEM_TYPES.TASK;
+      childTier = ITEM_TIERS.DAY;
+      childDate = new Date().toISOString().split('T')[0];
+    } else {
+      return; // Fallback for invalid types
+    }
+
+    const child = createItem({
+      title: childInputText.trim(),
+      type: childType,
+      tier: childTier,
+      date: childDate,
+      parentId: parentId,
+    });
+
+    addItem(child);
+
+    // Update parent's childIds
+    updateItem(parentId, {
+      childIds: [...parent.childIds, child.id]
+    });
+
+    setAddingChildTo(null);
+    setChildInputText('');
+    syncItems();
   }
 
-  // Toggle done
-  function handleToggleDone(id) {
-    setGoals(prev =>
-      prev.map(goal => {
-        if (goal.id === id) {
-          const nextDone = !goal.done;
-          return {
-            ...goal,
-            done: nextDone,
-            progress: nextDone ? 100 : 0
-          };
-        }
-        return goal;
-      })
-    );
+  // Toggle item done status
+  function handleToggleDone(item) {
+    const nextDone = !item.done;
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+    
+    updateItem(item.id, {
+      done: nextDone,
+      doneAt: nextDone ? timeStr : null,
+    });
+    
+    bubbleProgress(item.id);
+    syncItems();
   }
 
-  // Delete goal
-  function handleDeleteGoal(id) {
-    setGoals(prev => prev.filter(goal => goal.id !== id));
+  // Delete goal, milestone, or task
+  function handleDelete(item) {
+    // Clean up from parent's childIds if it exists
+    if (item.parentId) {
+      const parent = allItems.find(i => i.id === item.parentId);
+      if (parent) {
+        updateItem(item.parentId, {
+          childIds: parent.childIds.filter(id => id !== item.id)
+        });
+      }
+    }
+    deleteItem(item.id);
+    if (item.parentId) {
+      bubbleProgress(item.parentId);
+    }
+    syncItems();
   }
 
-  // Filter goals for the active tab (week or month)
-  const visibleGoals = goals.filter(goal => goal.tier === activeTab);
+  // Filter top-level goals for the active tab (week or month)
+  const visibleGoals = allItems.filter(
+    item => item.type === ITEM_TYPES.GOAL && 
+            item.tier === (activeTab === 'week' ? ITEM_TIERS.WEEK : ITEM_TIERS.MONTH) && 
+            item.parentId === null
+  );
 
   return (
     <div>
-      {/* Screen header — matches all other screens */}
+      {/* Screen header */}
       <div className="screen-header">
         <div className="screen-title">Plan</div>
         <div className="screen-subtitle">week · month</div>
@@ -87,6 +153,7 @@ export default function Plan() {
             onClick={() => {
               setActiveTab('week');
               setShowInput(false);
+              setAddingChildTo(null);
             }}
           >
             week
@@ -96,78 +163,275 @@ export default function Plan() {
             onClick={() => {
               setActiveTab('month');
               setShowInput(false);
+              setAddingChildTo(null);
             }}
           >
             month
           </button>
         </div>
 
-        {/* Goal cards */}
+        {/* Goal cards list */}
         <div>
           {visibleGoals.length === 0 ? (
             <div className="empty-state">
               <p>No goals set for this {activeTab}</p>
             </div>
           ) : (
-            visibleGoals.map(goal => (
-              <div key={goal.id} className="goal-card" style={{ marginBottom: 'var(--space-md)' }}>
-                <div className="goal-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-xs)' }}>
-                  <span 
-                    className="goal-card-title"
-                    style={{ 
-                      textDecoration: goal.done ? 'line-through' : 'none', 
-                      color: goal.done ? 'var(--text-muted)' : 'var(--text-primary)' 
-                    }}
-                  >
-                    {goal.text}
-                  </span>
-                  <span className="goal-card-pct">{goal.progress}%</span>
+            visibleGoals.map(goal => {
+              const progress = calculateProgress(goal, allItems);
+              const isExpanded = expandedIds.has(goal.id);
+              
+              return (
+                <div key={goal.id} className="goal-card" style={{ marginBottom: 'var(--space-md)' }}>
+                  <div className="goal-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-xs)' }}>
+                    <span 
+                      className="goal-card-title"
+                      style={{ 
+                        textDecoration: goal.done ? 'line-through' : 'none', 
+                        color: goal.done ? 'var(--text-muted)' : 'var(--text-primary)' 
+                      }}
+                    >
+                      {goal.title}
+                    </span>
+                    <span className="goal-card-pct">{progress}%</span>
+                  </div>
+                  <ProgressBar value={progress} />
+                  
+                  {/* Control bar */}
+                  <div style={{ display: 'flex', gap: 'var(--space-sm)', marginTop: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <button
+                      className="expand-btn"
+                      style={{ paddingLeft: '0', display: 'flex', alignItems: 'center', gap: '4px' }}
+                      onClick={() => toggleExpand(goal.id)}
+                    >
+                      {isExpanded ? '▲ collapse' : '▼ expand milestones'}
+                    </button>
+                    
+                    <div style={{ display: 'flex', gap: 'var(--space-sm)', alignItems: 'center' }}>
+                      <button
+                        className="confirm-btn"
+                        style={{ 
+                          padding: '2px 8px', 
+                          fontSize: 'var(--font-size-xs)', 
+                          borderColor: goal.done ? 'var(--border-default)' : 'var(--accent)'
+                        }}
+                        onClick={() => handleToggleDone(goal)}
+                      >
+                        {goal.done ? 'reopen' : 'done'}
+                      </button>
+                      <button
+                        className="delete-btn"
+                        onClick={() => handleDelete(goal)}
+                        title="Delete goal"
+                        style={{ marginLeft: 'var(--space-xs)' }}
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Milestones Nested List */}
+                  {isExpanded && (
+                    <div className="children-list">
+                      {getChildren(goal.id).length === 0 ? (
+                        <div className="empty-state" style={{ padding: 'var(--space-sm) 0' }}>
+                          No milestones yet
+                        </div>
+                      ) : (
+                        getChildren(goal.id).map(milestone => {
+                          const milestoneProgress = calculateProgress(milestone, allItems);
+                          const isMilestoneExpanded = expandedIds.has(milestone.id);
+                          
+                          return (
+                            <div key={milestone.id} className="milestone-row">
+                              <div className="milestone-row-header">
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                                  <div className="task-checkbox-container" style={{ width: '16px', height: '16px' }}>
+                                    <input
+                                      type="checkbox"
+                                      className="task-checkbox"
+                                      checked={milestone.done}
+                                      onChange={() => handleToggleDone(milestone)}
+                                    />
+                                    <div className={`custom-checkbox ${milestone.done ? 'checked' : ''}`} style={{ width: '16px', height: '16px', borderRadius: '3px' }}>
+                                      {milestone.done && (
+                                        <svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                          <path d="M1.5 4L4 6.5L8.5 1.5" stroke="var(--bg-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                                        </svg>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <span
+                                    className="milestone-title"
+                                    style={{
+                                      textDecoration: milestone.done ? 'line-through' : 'none',
+                                      color: milestone.done ? 'var(--text-muted)' : 'var(--text-secondary)'
+                                    }}
+                                  >
+                                    {milestone.title}
+                                  </span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+                                  <span className="goal-card-pct" style={{ fontSize: 'var(--font-size-xs)' }}>
+                                    {milestoneProgress}%
+                                  </span>
+                                  
+                                  <button
+                                    className="delete-btn"
+                                    onClick={() => handleDelete(milestone)}
+                                    title="Delete milestone"
+                                    style={{ fontSize: '12px' }}
+                                  >
+                                    &times;
+                                  </button>
+
+                                  <button
+                                    className="expand-btn"
+                                    onClick={() => toggleExpand(milestone.id)}
+                                    style={{ fontSize: 'var(--font-size-xs)' }}
+                                  >
+                                    {isMilestoneExpanded ? 'hide tasks' : 'show tasks'}
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Tasks under Milestone */}
+                              {isMilestoneExpanded && (
+                                <div className="children-list" style={{ marginLeft: 'var(--space-md)', borderLeft: '1px dashed var(--border-subtle)' }}>
+                                  {getChildren(milestone.id).length === 0 ? (
+                                    <div className="empty-state" style={{ padding: '4px 0' }}>
+                                      No tasks yet
+                                    </div>
+                                  ) : (
+                                    getChildren(milestone.id).map(task => (
+                                      <div key={task.id} className="task-row">
+                                        <div className="task-checkbox-container" style={{ width: '14px', height: '14px' }}>
+                                          <input
+                                            type="checkbox"
+                                            className="task-checkbox"
+                                            checked={task.done}
+                                            onChange={() => handleToggleDone(task)}
+                                          />
+                                          <div className={`custom-checkbox ${task.done ? 'checked' : ''}`} style={{ width: '14px', height: '14px', borderRadius: '3px' }}>
+                                            {task.done && (
+                                              <svg width="8" height="6" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M1.5 4L4 6.5L8.5 1.5" stroke="var(--bg-primary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                              </svg>
+                                            )}
+                                          </div>
+                                        </div>
+                                        <span
+                                          style={{
+                                            textDecoration: task.done ? 'line-through' : 'none',
+                                            color: task.done ? 'var(--text-muted)' : 'var(--text-primary)',
+                                            flex: 1
+                                          }}
+                                        >
+                                          {task.title}
+                                        </span>
+                                        {task.doneAt && (
+                                          <span className="task-time" style={{ fontSize: '10px' }}>
+                                            {task.doneAt}
+                                          </span>
+                                        )}
+                                        <button
+                                          className="delete-btn"
+                                          onClick={() => handleDelete(task)}
+                                          title="Delete task"
+                                          style={{ fontSize: '12px' }}
+                                        >
+                                          &times;
+                                        </button>
+                                      </div>
+                                    ))
+                                  )}
+
+                                  {/* Add task inline form */}
+                                  {addingChildTo === milestone.id ? (
+                                    <div className="input-row" style={{ marginTop: 'var(--space-xs)' }}>
+                                      <input
+                                        className="text-input"
+                                        style={{ padding: '4px 8px', fontSize: 'var(--font-size-xs)' }}
+                                        placeholder="New task..."
+                                        value={childInputText}
+                                        onChange={e => setChildInputText(e.target.value)}
+                                        onKeyDown={e => {
+                                          if (e.key === 'Enter') handleAddChild(milestone.id);
+                                          if (e.key === 'Escape') setAddingChildTo(null);
+                                        }}
+                                        autoFocus
+                                      />
+                                      <button
+                                        className="confirm-btn"
+                                        style={{ padding: '2px 8px', fontSize: 'var(--font-size-xs)' }}
+                                        onClick={() => handleAddChild(milestone.id)}
+                                      >
+                                        Add
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      className="expand-btn"
+                                      style={{ marginTop: 'var(--space-xs)', paddingLeft: '0', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                      onClick={() => {
+                                        setAddingChildTo(milestone.id);
+                                        setChildInputText('');
+                                      }}
+                                    >
+                                      + add task
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+
+                      {/* Add milestone inline form */}
+                      {addingChildTo === goal.id ? (
+                        <div className="input-row" style={{ marginTop: 'var(--space-sm)' }}>
+                          <input
+                            className="text-input"
+                            style={{ padding: '4px 8px', fontSize: 'var(--font-size-xs)' }}
+                            placeholder="New milestone..."
+                            value={childInputText}
+                            onChange={e => setChildInputText(e.target.value)}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') handleAddChild(goal.id);
+                              if (e.key === 'Escape') setAddingChildTo(null);
+                            }}
+                            autoFocus
+                          />
+                          <button
+                            className="confirm-btn"
+                            style={{ padding: '2px 8px', fontSize: 'var(--font-size-xs)' }}
+                            onClick={() => handleAddChild(goal.id)}
+                          >
+                            Add
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          className="expand-btn"
+                          style={{ marginTop: 'var(--space-sm)', paddingLeft: '0', display: 'flex', alignItems: 'center', gap: '4px' }}
+                          onClick={() => {
+                            setAddingChildTo(goal.id);
+                            setChildInputText('');
+                          }}
+                        >
+                          + add milestone
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <ProgressBar value={goal.progress} />
-                
-                {/* Control bar */}
-                <div style={{ display: 'flex', gap: 'var(--space-sm)', marginTop: '12px', alignItems: 'center', justifyContent: 'flex-end' }}>
-                  <button
-                    className="confirm-btn"
-                    style={{ padding: '2px 8px', fontSize: 'var(--font-size-xs)' }}
-                    onClick={() => handleAdjustProgress(goal.id, -10)}
-                    disabled={goal.done}
-                  >
-                    −
-                  </button>
-                  <button
-                    className="confirm-btn"
-                    style={{ padding: '2px 8px', fontSize: 'var(--font-size-xs)' }}
-                    onClick={() => handleAdjustProgress(goal.id, 10)}
-                    disabled={goal.done}
-                  >
-                    +
-                  </button>
-                  <button
-                    className="confirm-btn"
-                    style={{ 
-                      padding: '2px 8px', 
-                      fontSize: 'var(--font-size-xs)', 
-                      borderColor: goal.done ? 'var(--border-default)' : 'var(--accent)'
-                    }}
-                    onClick={() => handleToggleDone(goal.id)}
-                  >
-                    {goal.done ? 'reopen' : 'done'}
-                  </button>
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDeleteGoal(goal.id)}
-                    title="Delete goal"
-                    style={{ marginLeft: 'var(--space-xs)' }}
-                  >
-                    &times;
-                  </button>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
+        {/* Add goal form at the bottom */}
         {showInput ? (
           <div className="input-row" style={{ marginTop: 'var(--space-md)' }}>
             <input
@@ -176,12 +440,12 @@ export default function Plan() {
               value={inputText}
               onChange={e => setInputText(e.target.value)}
               onKeyDown={e => {
-                if (e.key === 'Enter') handleAdd();
+                if (e.key === 'Enter') handleAddGoal();
                 if (e.key === 'Escape') setShowInput(false);
               }}
               autoFocus
             />
-            <button className="confirm-btn" onClick={handleAdd}>Add</button>
+            <button className="confirm-btn" onClick={handleAddGoal}>Add</button>
           </div>
         ) : (
           <AddButton 
