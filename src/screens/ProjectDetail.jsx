@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import MilestoneCard from '../components/MilestoneCard.jsx';
 import AddButton from '../components/AddButton.jsx';
+import InputSheet from '../components/InputSheet.jsx';
 import { getAllItems, addItem, updateItem } from '../data/itemStorage.js';
 import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
 import { bubbleProgress } from '../data/progressUtils.js';
@@ -8,7 +9,7 @@ import { bubbleProgress } from '../data/progressUtils.js';
 export default function ProjectDetail({ project, onBack }) {
   const [allItems, setAllItems] = useState(() => getAllItems());
   const [showInput, setShowInput] = useState(false);
-  const [inputText, setInputText] = useState('');
+  const [newItemId, setNewItemId] = useState(null);
 
   // Sync memory state with localStorage
   function syncItems() {
@@ -36,28 +37,6 @@ export default function ProjectDetail({ project, onBack }) {
   );
   const finalMilestones = [...orderedMilestones, ...leftoverMilestones];
 
-  // Add a milestone to the project
-  function handleAddMilestone() {
-    if (!inputText.trim()) return;
-    
-    const milestone = createItem({
-      title: inputText.trim(),
-      type: ITEM_TYPES.MILESTONE,
-      tier: currentProject.tier, // inherits project's tier
-      parentId: currentProject.id,
-      current: finalMilestones.length === 0 // auto-set first milestone as current
-    });
-    
-    addItem(milestone);
-    
-    updateItem(currentProject.id, {
-      childIds: [...(currentProject.childIds || []), milestone.id]
-    });
-    
-    setInputText('');
-    setShowInput(false);
-    syncItems();
-  }
 
   // Toggle milestone completion done status
   function handleToggleMilestoneDone(milestoneId) {
@@ -138,7 +117,8 @@ export default function ProjectDetail({ project, onBack }) {
       <div className="screen-pad">
         {finalMilestones.length === 0 ? (
           <div className="empty-state">
-            <p>No milestones set for this project yet</p>
+            <span className="empty-state-icon">⬡</span>
+            <span className="empty-state-text">No milestones set for this project yet.</span>
           </div>
         ) : (
           finalMilestones.map(milestone => {
@@ -159,8 +139,12 @@ export default function ProjectDetail({ project, onBack }) {
             }));
 
             return (
-              <MilestoneCard
+              <div
                 key={milestone.id}
+                data-new={milestone.id === newItemId ? 'true' : undefined}
+                onAnimationEnd={() => { if (milestone.id === newItemId) setNewItemId(null) }}
+              >
+              <MilestoneCard
                 title={milestone.title}
                 done={milestone.done}
                 current={milestone.current}
@@ -170,28 +154,34 @@ export default function ProjectDetail({ project, onBack }) {
                 onToggleTask={(taskId) => handleToggleMilestoneTask(taskId)}
                 onAddTask={(text) => handleAddTaskToMilestone(milestone.id, text)}
               />
+              </div>
             );
           })
         )}
 
-        {showInput ? (
-          <div className="input-row" style={{ marginTop: 'var(--space-md)' }}>
-            <input
-              className="text-input"
-              placeholder="Milestone title..."
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') handleAddMilestone();
-                if (e.key === 'Escape') setShowInput(false);
-              }}
-              autoFocus
-            />
-            <button className="confirm-btn" onClick={handleAddMilestone}>Add</button>
-          </div>
-        ) : (
-          <AddButton label="add milestone" onClick={() => setShowInput(true)} />
-        )}
+        <AddButton label="add milestone" onClick={() => setShowInput(true)} />
+
+        <InputSheet
+          open={showInput}
+          onClose={() => setShowInput(false)}
+          onSubmit={(text) => {
+            if (!text) return;
+            const milestone = createItem({
+              title: text, type: ITEM_TYPES.MILESTONE,
+              tier: currentProject.tier, parentId: currentProject.id,
+              current: finalMilestones.length === 0
+            });
+            addItem(milestone);
+            updateItem(currentProject.id, { childIds: [...(currentProject.childIds || []), milestone.id] });
+            setNewItemId(milestone.id);
+            syncItems();
+          }}
+          label="NEW MILESTONE"
+          placeholder="Milestone title..."
+          submitLabel="Add milestone"
+          showTags={false}
+          showVoice={false}
+        />
       </div>
     </div>
   );

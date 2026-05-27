@@ -79,7 +79,8 @@ export default function Deadlines() {
       <div className="screen-pad">
         {activeDeadlines.length === 0 && completedDeadlines.length === 0 ? (
           <div className="empty-state">
-            <p>No deadlines set yet</p>
+            <span className="empty-state-icon">⧗</span>
+            <span className="empty-state-text">Nothing coming up.</span>
           </div>
         ) : (
           <div>

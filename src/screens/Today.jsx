@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import TaskCard from '../components/TaskCard.jsx';
 import AddButton from '../components/AddButton.jsx';
+import InputSheet from '../components/InputSheet.jsx';
 import { getAllItems, addItem, updateItem, deleteItem } from '../data/itemStorage.js';
 import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
 import { bubbleProgress } from '../data/progressUtils.js';
@@ -24,9 +25,8 @@ function formatTime(date = new Date()) {
 
 export default function Today() {
   const [allItems, setAllItems] = useState(() => getAllItems());
-  const [inputText, setInputText] = useState('');
-  const [inputTag, setInputTag] = useState('');
   const [showInput, setShowInput] = useState(false);
+  const [newItemId, setNewItemId] = useState(null);
   const [contextItem, setContextItem] = useState(null);
   const [showRollover, setShowRollover] = useState(false);
   const [rolloverIds, setRolloverIds] = useState(new Set());
@@ -44,22 +44,6 @@ export default function Today() {
     return parent?.title || null;
   }
 
-  // Add impromptu task
-  function handleAdd() {
-    if (!inputText.trim()) return;
-    addItem(createItem({
-      title: inputText.trim(),
-      type: ITEM_TYPES.TASK,
-      tier: ITEM_TIERS.DAY,
-      date: todayStr(),
-      tag: inputTag || null,
-      parentId: null,
-    }));
-    setInputText('');
-    setInputTag('');
-    setShowInput(false);
-    syncItems();
-  }
 
   // Toggle task status
   function handleToggle(item) {
@@ -171,13 +155,16 @@ export default function Today() {
       <div className="screen-pad">
         {todayTasks.length === 0 ? (
           <div className="empty-state">
-            <p>Nothing here yet</p>
+            <span className="empty-state-icon">☀️</span>
+            <span className="empty-state-text">Nothing scheduled. Add a task or pull from a goal.</span>
           </div>
         ) : (
           todayTasks.map(item => (
             <div 
               key={item.id} 
               className="task-card-wrapper"
+              data-new={item.id === newItemId ? 'true' : undefined}
+              onAnimationEnd={() => { if (item.id === newItemId) setNewItemId(null) }}
               onTouchStart={() => handlePressStart(item)}
               onTouchEnd={() => handlePressEnd(item)}
               onMouseDown={() => handlePressStart(item)}
@@ -214,36 +201,30 @@ export default function Today() {
           </button>
         )}
 
-        {showInput ? (
-          <div className="input-row" style={{ marginTop: 'var(--space-md)' }}>
-            <input
-              className="text-input"
-              placeholder="Task name..."
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') handleAdd();
-                if (e.key === 'Escape') setShowInput(false);
-              }}
-              autoFocus
-            />
-            <select
-              className="tag-select"
-              value={inputTag}
-              onChange={e => setInputTag(e.target.value)}
-            >
-              <option value="">no tag</option>
-              <option value="project">project</option>
-              <option value="study">study</option>
-              <option value="errand">errand</option>
-              <option value="family">family</option>
-              <option value="media">media</option>
-            </select>
-            <button className="confirm-btn" onClick={handleAdd}>Add</button>
-          </div>
-        ) : (
-          <AddButton label="add task" onClick={() => setShowInput(true)} />
-        )}
+        <AddButton label="add task" onClick={() => setShowInput(true)} />
+
+        <InputSheet
+          open={showInput}
+          onClose={() => setShowInput(false)}
+          onSubmit={(text, tag) => {
+            const newItem = createItem({
+              title: text,
+              type: ITEM_TYPES.TASK,
+              tier: ITEM_TIERS.DAY,
+              date: todayStr(),
+              tag: tag || null,
+              parentId: null,
+            });
+            addItem(newItem);
+            setNewItemId(newItem.id);
+            syncItems();
+          }}
+          label="NEW TASK"
+          placeholder="What needs doing..."
+          submitLabel="Add task"
+          showTags={true}
+          showVoice={true}
+        />
       </div>
 
       {contextItem && (

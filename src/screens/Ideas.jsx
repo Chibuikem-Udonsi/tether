@@ -1,20 +1,17 @@
 import { useState, useEffect } from 'react';
 import IdeaItem from '../components/IdeaItem.jsx';
 import AddButton from '../components/AddButton.jsx';
+import InputSheet from '../components/InputSheet.jsx';
 import { getIdeas, saveIdeas } from '../data/storage.js';
 import { createIdea } from '../data/models.js';
 import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
 import { addItem } from '../data/itemStorage.js';
 
-const speechSupported = 'SpeechRecognition' in window ||
-                        'webkitSpeechRecognition' in window;
-
 export default function Ideas() {
   const [ideas, setIdeas] = useState(() => getIdeas());
   const [showInput, setShowInput] = useState(false);
-  const [inputText, setInputText] = useState('');
+  const [newIdeaId, setNewIdeaId] = useState(null);
   const [convertingIdea, setConvertingIdea] = useState(null);
-  const [isListening, setIsListening] = useState(false);
 
   // Save to storage whenever ideas list changes
   useEffect(() => {
@@ -22,18 +19,6 @@ export default function Ideas() {
       saveIdeas(ideas);
     }
   }, [ideas]);
-
-  // Add idea handler
-  function handleAdd() {
-    if (!inputText.trim()) return;
-    const newIdea = createIdea({
-      text: inputText.trim()
-    });
-    // Ideas are shown newest first — prepend to the front of the array
-    setIdeas(prev => [newIdea, ...prev]);
-    setInputText('');
-    setShowInput(false);
-  }
 
   // Delete idea
   function handleDelete(id) {
@@ -44,7 +29,7 @@ export default function Ideas() {
   function handleConvert(idea, type) {
     const tier = type === 'monthly' ? ITEM_TIERS.MONTH
                : type === 'weekly'  ? ITEM_TIERS.WEEK
-               : null; // project
+               : null;
 
     const itemType = type === 'project' ? ITEM_TYPES.PROJECT : ITEM_TYPES.GOAL;
 
@@ -58,7 +43,6 @@ export default function Ideas() {
 
     addItem(newItem);
 
-    // Mark idea as converted
     setIdeas(prev =>
       prev.map(i =>
         i.id === idea.id
@@ -70,34 +54,6 @@ export default function Ideas() {
     setConvertingIdea(null);
   }
 
-  // Voice input handler
-  function handleVoiceInput() {
-    const SpeechRecognition = window.SpeechRecognition ||
-                              window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
-
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'en-US';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => setIsListening(true);
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      setIsListening(false);
-      // Auto-submit the transcribed idea directly
-      if (transcript.trim()) {
-        const newIdea = createIdea({ text: transcript.trim() });
-        setIdeas(prev => [newIdea, ...prev]);
-      }
-    };
-
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend   = () => setIsListening(false);
-
-    recognition.start();
-  }
 
   return (
     <div>
@@ -109,50 +65,44 @@ export default function Ideas() {
       <div className="screen-pad">
         {ideas.length === 0 ? (
           <div className="empty-state">
-            <p>No ideas captured yet</p>
+            <span className="empty-state-icon">·</span>
+            <span className="empty-state-text">No ideas captured yet.</span>
           </div>
         ) : (
           ideas.map(idea => (
-            <IdeaItem
+            <div
               key={idea.id}
-              text={idea.text}
-              createdAt={idea.createdAt}
-              converted={idea.converted ?? false}
-              onConvert={() => setConvertingIdea(idea)}
-              onDelete={() => handleDelete(idea.id)}
-            />
+              data-new={idea.id === newIdeaId ? 'true' : undefined}
+              onAnimationEnd={() => { if (idea.id === newIdeaId) setNewIdeaId(null) }}
+            >
+              <IdeaItem
+                text={idea.text}
+                createdAt={idea.createdAt}
+                converted={idea.converted ?? false}
+                onConvert={() => setConvertingIdea(idea)}
+                onDelete={() => handleDelete(idea.id)}
+              />
+            </div>
           ))
         )}
 
-        {showInput ? (
-          <div className="input-row" style={{ marginTop: 'var(--space-md)' }}>
-            <input
-              className="text-input"
-              placeholder="Your spark of genius..."
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') handleAdd();
-                if (e.key === 'Escape') setShowInput(false);
-              }}
-              autoFocus
-            />
-            <button className="confirm-btn" onClick={handleAdd}>Add</button>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', gap: 'var(--space-sm)', marginTop: 'var(--space-md)' }}>
-            <AddButton label="capture idea" onClick={() => setShowInput(true)} />
-            {speechSupported && (
-              <button
-                className={`voice-btn ${isListening ? 'listening' : ''}`}
-                onClick={handleVoiceInput}
-                title="Speak an idea"
-              >
-                {isListening ? '● listening...' : '🎙'}
-              </button>
-            )}
-          </div>
-        )}
+        <AddButton label="capture idea" onClick={() => setShowInput(true)} />
+
+        <InputSheet
+          open={showInput}
+          onClose={() => setShowInput(false)}
+          onSubmit={(text) => {
+            const newIdea = createIdea({ text });
+            setIdeas(prev => [newIdea, ...prev]);
+            setNewIdeaId(newIdea.id);
+          }}
+          label="CAPTURE IDEA"
+          placeholder="What's the spark..."
+          submitLabel="Capture"
+          showTags={false}
+          multiline={true}
+          showVoice={true}
+        />
       </div>
 
       {convertingIdea && (

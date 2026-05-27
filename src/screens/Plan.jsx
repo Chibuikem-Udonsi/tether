@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ProgressBar from '../components/ProgressBar.jsx';
 import AddButton from '../components/AddButton.jsx';
+import InputSheet from '../components/InputSheet.jsx';
 import { getAllItems, addItem, updateItem, deleteItem } from '../data/itemStorage.js';
 import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
 import { calculateProgress, bubbleProgress } from '../data/progressUtils.js';
@@ -10,9 +11,8 @@ export default function Plan() {
   const [activeTab, setActiveTab] = useState('week'); // 'week' or 'month'
   const [expandedIds, setExpandedIds] = useState(new Set());
   
-  // Input state for adding a top-level goal
   const [showInput, setShowInput] = useState(false);
-  const [inputText, setInputText] = useState('');
+  const [newItemId, setNewItemId] = useState(null);
 
   // Input state for adding a child to a specific parent (goal or milestone)
   const [addingChildTo, setAddingChildTo] = useState(null); // parentId (string) or null
@@ -41,20 +41,6 @@ export default function Plan() {
     });
   }
 
-  // Add a top-level goal handler
-  function handleAddGoal() {
-    if (!inputText.trim()) return;
-    const goal = createItem({
-      title: inputText.trim(),
-      type: ITEM_TYPES.GOAL,
-      tier: activeTab === 'week' ? ITEM_TIERS.WEEK : ITEM_TIERS.MONTH,
-      parentId: null,
-    });
-    addItem(goal);
-    setInputText('');
-    setShowInput(false);
-    syncItems();
-  }
 
   // Add milestone under goal, or task under milestone
   function handleAddChild(parentId) {
@@ -174,7 +160,8 @@ export default function Plan() {
         <div>
           {visibleGoals.length === 0 ? (
             <div className="empty-state">
-              <p>No goals set for this {activeTab}</p>
+              <span className="empty-state-icon">◎</span>
+              <span className="empty-state-text">No goals set for this {activeTab}.</span>
             </div>
           ) : (
             visibleGoals.map(goal => {
@@ -182,7 +169,10 @@ export default function Plan() {
               const isExpanded = expandedIds.has(goal.id);
               
               return (
-                <div key={goal.id} className="goal-card" style={{ marginBottom: 'var(--space-md)' }}>
+                <div key={goal.id} className="goal-card" style={{ marginBottom: 'var(--space-md)' }}
+                  data-new={goal.id === newItemId ? 'true' : undefined}
+                  onAnimationEnd={() => { if (goal.id === newItemId) setNewItemId(null) }}
+                >
                   <div className="goal-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-xs)' }}>
                     <span 
                       className="goal-card-title"
@@ -432,27 +422,31 @@ export default function Plan() {
         </div>
 
         {/* Add goal form at the bottom */}
-        {showInput ? (
-          <div className="input-row" style={{ marginTop: 'var(--space-md)' }}>
-            <input
-              className="text-input"
-              placeholder={activeTab === 'week' ? "Weekly goal..." : "Monthly goal..."}
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') handleAddGoal();
-                if (e.key === 'Escape') setShowInput(false);
-              }}
-              autoFocus
-            />
-            <button className="confirm-btn" onClick={handleAddGoal}>Add</button>
-          </div>
-        ) : (
-          <AddButton 
-            label={activeTab === 'week' ? "add weekly goal" : "add monthly goal"} 
-            onClick={() => setShowInput(true)}
-          />
-        )}
+        <AddButton 
+          label={activeTab === 'week' ? "add weekly goal" : "add monthly goal"} 
+          onClick={() => setShowInput(true)}
+        />
+
+        <InputSheet
+          open={showInput}
+          onClose={() => setShowInput(false)}
+          onSubmit={(text) => {
+            const goal = createItem({
+              title: text,
+              type: ITEM_TYPES.GOAL,
+              tier: activeTab === 'week' ? ITEM_TIERS.WEEK : ITEM_TIERS.MONTH,
+              parentId: null,
+            });
+            addItem(goal);
+            setNewItemId(goal.id);
+            syncItems();
+          }}
+          label={activeTab === 'week' ? 'NEW WEEKLY GOAL' : 'NEW MONTHLY GOAL'}
+          placeholder={activeTab === 'week' ? 'What do you want to achieve this week...' : 'What do you want to achieve this month...'}
+          submitLabel="Add goal"
+          showTags={false}
+          showVoice={true}
+        />
       </div>
     </div>
   );

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import ProjectCard from '../components/ProjectCard.jsx';
 import AddButton from '../components/AddButton.jsx';
+import InputSheet from '../components/InputSheet.jsx';
 import { getAllItems, addItem, updateItem } from '../data/itemStorage.js';
 import { createItem, ITEM_TYPES } from '../data/itemModels.js';
 
 export default function Projects({ onSelectProject }) {
   const [allItems, setAllItems] = useState(() => getAllItems());
   const [showInput, setShowInput] = useState(false);
-  const [inputName, setInputName] = useState('');
-  const [inputTag, setInputTag] = useState('project');
+  const [newItemId, setNewItemId] = useState(null);
   const [convertingId, setConvertingId] = useState(null);
 
   function syncItems() {
@@ -33,22 +33,6 @@ export default function Projects({ onSelectProject }) {
     return milestones[0].title;
   }
 
-  // Add project handler
-  function handleAdd() {
-    if (!inputName.trim()) return;
-    const newProject = createItem({
-      title: inputName.trim(),
-      type: ITEM_TYPES.PROJECT,
-      tier: null,
-      tag: inputTag,
-      parentId: null,
-    });
-    addItem(newProject);
-    setInputName('');
-    setInputTag('project');
-    setShowInput(false);
-    syncItems();
-  }
 
   // Convert project to goal
   function handleConvert(projectId, tier) {
@@ -69,11 +53,15 @@ export default function Projects({ onSelectProject }) {
       <div className="screen-pad">
         {projects.length === 0 ? (
           <div className="empty-state">
-            <p>No projects yet</p>
+            <span className="empty-state-icon">⬡</span>
+            <span className="empty-state-text">No projects yet.</span>
           </div>
         ) : (
           projects.map(project => (
-            <div key={project.id} className="project-list-item">
+            <div key={project.id} className="project-list-item"
+              data-new={project.id === newItemId ? 'true' : undefined}
+              onAnimationEnd={() => { if (project.id === newItemId) setNewItemId(null) }}
+            >
               <ProjectCard
                 name={project.title}
                 color={project.tag}
@@ -109,35 +97,26 @@ export default function Projects({ onSelectProject }) {
           ))
         )}
 
-        {showInput ? (
-          <div className="input-row" style={{ marginTop: 'var(--space-md)' }}>
-            <input
-              className="text-input"
-              placeholder="Project name..."
-              value={inputName}
-              onChange={e => setInputName(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') handleAdd();
-                if (e.key === 'Escape') setShowInput(false);
-              }}
-              autoFocus
-            />
-            <select
-              className="tag-select"
-              value={inputTag}
-              onChange={e => setInputTag(e.target.value)}
-            >
-              <option value="project">project</option>
-              <option value="study">study</option>
-              <option value="errand">errand</option>
-              <option value="family">family</option>
-              <option value="media">media</option>
-            </select>
-            <button className="confirm-btn" onClick={handleAdd}>Add</button>
-          </div>
-        ) : (
-          <AddButton label="add project" onClick={() => setShowInput(true)} />
-        )}
+        <AddButton label="add project" onClick={() => setShowInput(true)} />
+
+        <InputSheet
+          open={showInput}
+          onClose={() => setShowInput(false)}
+          onSubmit={(text, tag) => {
+            const newProject = createItem({
+              title: text, type: ITEM_TYPES.PROJECT,
+              tier: null, tag: tag || 'project', parentId: null,
+            });
+            addItem(newProject);
+            setNewItemId(newProject.id);
+            syncItems();
+          }}
+          label="NEW PROJECT"
+          placeholder="Project name..."
+          submitLabel="Add project"
+          showTags={true}
+          showVoice={true}
+        />
       </div>
     </div>
   );
