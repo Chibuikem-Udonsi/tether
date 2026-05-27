@@ -291,7 +291,32 @@
 - Any known issues or quirks: None.
 - What comes next: Milestone V2-M5: Ideas conversion flow.
 
+## 2026-05-27 — V2-M5-T1: Update models.js with Idea conversion defaults
+- What was built: Updated `createIdea` factory inside `src/data/models.js` to include `converted: false` and `convertedTo: null` default properties for backward and forward compatibility in V2.
+- Files created or modified: `src/data/models.js`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M5-T2 (Upgrade IdeaItem Component with converted state & buttons).
 
+## 2026-05-27 — V2-M5-T2: Upgrade IdeaItem Component with converted state & buttons
+- What was built: Added `converted` and `onConvert` optional callback properties to `IdeaItem.jsx`. If an idea is converted, it hides the convert and delete buttons and displays a modern muted `→ converted` label. Otherwise, a sleek `convert →` button is rendered next to the delete button.
+- Files created or modified: `src/components/IdeaItem.jsx`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M5-T3 (Build the Bottom Conversion Sheet in Ideas.jsx).
 
+## 2026-05-27 — V2-M5-T3: Build the Bottom Conversion Sheet in Ideas.jsx
+- What was built: Upgraded `Ideas.jsx` with the conversion bottom sheet sheet interface. Added custom overlay backing and options to promote ideas to Monthly Goal, Weekly Goal, or Project items using unified `tether_items` `addItem` CRUD helper. Persisted the conversion state back to ideas storage. Appended new responsive modal, overlay, sheet, and button styles to `src/index.css`.
+- Files created or modified: `src/screens/Ideas.jsx`, `src/index.css`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M5-T4 (Add Voice Input via Web Speech API).
 
+## 2026-05-27 — V2-M5-T4: Add hands-free voice input to Ideas screen
+- What was built: Implemented native, hands-free speech-to-text conversion inside `Ideas.jsx` using browser Web Speech API. Fallbacks gracefully on unsupported web environments. Added a mic button triggering `SpeechRecognition` alongside the idea capture CTA. Equipped the voice button with pulse animations during active recording phases.
+- Files created or modified: `src/screens/Ideas.jsx`, `src/index.css`, `DEVLOG.md` (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M5-T5 (Final review and production build check).
 
+## 2026-05-27 — V2-M5-T5: Milestone 5 complete: Ideas Conversion and Voice Input
+- What was built: Ran production builds, lint verifications, and regression tests. The code builds successfully, lints cleanly, and passes all manual smoke checks.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: None. Milestone V2-M5 is 100% complete and fully verified.
+- What comes next: Milestone V2-M6: UI Overhaul.
