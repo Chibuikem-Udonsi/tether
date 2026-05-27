@@ -1,46 +1,63 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ProjectCard from '../components/ProjectCard.jsx';
 import AddButton from '../components/AddButton.jsx';
-import { getProjects, saveProjects } from '../data/storage.js';
-import { createProject } from '../data/models.js';
+import { getAllItems, addItem, updateItem } from '../data/itemStorage.js';
+import { createItem, ITEM_TYPES } from '../data/itemModels.js';
 
 export default function Projects({ onSelectProject }) {
-  const [projects, setProjects] = useState(() => getProjects());
+  const [allItems, setAllItems] = useState(() => getAllItems());
   const [showInput, setShowInput] = useState(false);
   const [inputName, setInputName] = useState('');
-  const [inputColor, setInputColor] = useState('project');
+  const [inputTag, setInputTag] = useState('project');
+  const [convertingId, setConvertingId] = useState(null);
 
-  // Save to storage whenever projects change
-  useEffect(() => {
-    if (projects.length >= 0) {
-      saveProjects(projects);
+  function syncItems() {
+    setAllItems(getAllItems());
+  }
+
+  // Get next milestone string for display
+  function getNextMilestoneText(projectId) {
+    const milestones = allItems.filter(
+      i => i.parentId === projectId && i.type === 'milestone' && !i.done
+    );
+    if (milestones.length === 0) return '';
+    
+    // Order by childIds array of the parent to preserve insertion order
+    const parent = allItems.find(i => i.id === projectId);
+    if (parent && parent.childIds && parent.childIds.length > 0) {
+      const ordered = parent.childIds
+        .map(id => milestones.find(m => m.id === id))
+        .filter(Boolean);
+      return ordered[0]?.title || milestones[0].title;
     }
-  }, [projects]);
+    return milestones[0].title;
+  }
 
   // Add project handler
   function handleAdd() {
     if (!inputName.trim()) return;
-    const newProject = createProject({
-      name: inputName.trim(),
-      color: inputColor
+    const newProject = createItem({
+      title: inputName.trim(),
+      type: ITEM_TYPES.PROJECT,
+      tier: null,
+      tag: inputTag,
+      parentId: null,
     });
-    setProjects(prev => [...prev, newProject]);
+    addItem(newProject);
     setInputName('');
-    setInputColor('project');
+    setInputTag('project');
     setShowInput(false);
+    syncItems();
   }
 
-  // Get next milestone string for display
-  function getNextMilestoneText(project) {
-    if (!project.milestones || project.milestones.length === 0) return '';
-    // Find milestone marked current
-    const current = project.milestones.find(m => m.current && !m.done);
-    if (current) return current.title;
-    // Fallback to first undone milestone
-    const firstUndone = project.milestones.find(m => !m.done);
-    if (firstUndone) return firstUndone.title;
-    return '';
+  // Convert project to goal
+  function handleConvert(projectId, tier) {
+    updateItem(projectId, { tier });
+    setConvertingId(null);
+    syncItems();
   }
+
+  const projects = allItems.filter(i => i.type === 'project');
 
   return (
     <div>
@@ -56,13 +73,39 @@ export default function Projects({ onSelectProject }) {
           </div>
         ) : (
           projects.map(project => (
-            <ProjectCard
-              key={project.id}
-              name={project.name}
-              color={project.color}
-              nextMilestone={getNextMilestoneText(project)}
-              onClick={() => onSelectProject(project)}
-            />
+            <div key={project.id} className="project-list-item">
+              <ProjectCard
+                name={project.title}
+                color={project.tag}
+                nextMilestone={getNextMilestoneText(project.id)}
+                onClick={() => onSelectProject(project)}
+              />
+
+              {/* Convert to goal prompt — shown when convertingId === project.id */}
+              {convertingId === project.id && (
+                <div className="convert-row">
+                  <span>Make this a goal?</span>
+                  <button className="convert-btn-option" onClick={() => handleConvert(project.id, 'month')}>Monthly</button>
+                  <button className="convert-btn-option" onClick={() => handleConvert(project.id, 'week')}>Weekly</button>
+                  <button className="convert-cancel-btn" onClick={() => setConvertingId(null)}>Cancel</button>
+                </div>
+              )}
+
+              {/* "Convert" trigger — small muted button below card */}
+              {!project.tier && (
+                <button
+                  className="convert-trigger"
+                  onClick={() => setConvertingId(project.id)}
+                >
+                  + set as goal
+                </button>
+              )}
+
+              {/* Already a goal — show badge */}
+              {project.tier && (
+                <span className="goal-badge">{project.tier} goal</span>
+              )}
+            </div>
           ))
         )}
 
@@ -81,8 +124,8 @@ export default function Projects({ onSelectProject }) {
             />
             <select
               className="tag-select"
-              value={inputColor}
-              onChange={e => setInputColor(e.target.value)}
+              value={inputTag}
+              onChange={e => setInputTag(e.target.value)}
             >
               <option value="project">project</option>
               <option value="study">study</option>
