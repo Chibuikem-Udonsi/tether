@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import TaskCard from '../components/TaskCard.jsx';
 import AddButton from '../components/AddButton.jsx';
 import { getAllItems, addItem, updateItem, deleteItem } from '../data/itemStorage.js';
@@ -27,6 +27,9 @@ export default function Today() {
   const [inputText, setInputText] = useState('');
   const [inputTag, setInputTag] = useState('');
   const [showInput, setShowInput] = useState(false);
+  const [contextItem, setContextItem] = useState(null);
+
+  const holdTimers = useRef({});
 
   // Sync helper
   function syncItems() {
@@ -80,6 +83,44 @@ export default function Today() {
     syncItems();
   }
 
+  // Press and hold handlers
+  function handlePressStart(item) {
+    if (!item.done) return; // Only for completed tasks
+    holdTimers.current[item.id] = setTimeout(() => {
+      setContextItem(item);
+    }, 500);
+  }
+
+  function handlePressEnd(item) {
+    if (holdTimers.current[item.id]) {
+      clearTimeout(holdTimers.current[item.id]);
+    }
+  }
+
+  // Reopen task from context menu
+  function handleReopen(item) {
+    updateItem(item.id, { done: false, doneAt: null });
+    bubbleProgress(item.id);
+    setContextItem(null);
+    syncItems();
+  }
+
+  // Move task to tomorrow from context menu
+  function handleMoveToTomorrow(item) {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    updateItem(item.id, {
+      date: tomorrowStr,
+      rolledOver: true,
+      done: false,
+      doneAt: null,
+    });
+    bubbleProgress(item.id);
+    setContextItem(null);
+    syncItems();
+  }
+
   // Filter tasks for today's date only
   const todayTasks = allItems.filter(item => 
     item.tier === 'day' && item.date === todayStr()
@@ -99,7 +140,15 @@ export default function Today() {
           </div>
         ) : (
           todayTasks.map(item => (
-            <div key={item.id} className="task-card-wrapper">
+            <div 
+              key={item.id} 
+              className="task-card-wrapper"
+              onTouchStart={() => handlePressStart(item)}
+              onTouchEnd={() => handlePressEnd(item)}
+              onMouseDown={() => handlePressStart(item)}
+              onMouseUp={() => handlePressEnd(item)}
+              onMouseLeave={() => handlePressEnd(item)}
+            >
               {item.parentId && (
                 <span className="task-from">
                   from → {getParentTitle(item.parentId)}
@@ -149,6 +198,17 @@ export default function Today() {
           <AddButton label="add task" onClick={() => setShowInput(true)} />
         )}
       </div>
+
+      {contextItem && (
+        <div className="context-overlay" onClick={() => setContextItem(null)}>
+          <div className="context-menu" onClick={e => e.stopPropagation()}>
+            <button onClick={() => handleReopen(contextItem)}>Reopen task</button>
+            <button onClick={() => handleMoveToTomorrow(contextItem)}>Move to tomorrow</button>
+            <button onClick={() => { handleDelete(contextItem); setContextItem(null); }}>Delete</button>
+            <button onClick={() => setContextItem(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

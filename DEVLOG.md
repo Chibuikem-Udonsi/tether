@@ -279,5 +279,12 @@
 - Any known issues or quirks: None.
 - What comes next: V2-M4-T3: Implement Press-and-Hold context menu for completed tasks.
 
+## 2026-05-27 — V2-M4-T3: Implement Press-and-Hold context menu for completed tasks
+- What was built: Implemented touch and mouse press-and-hold (500ms duration) gesture handling on the completed tasks. Locked single-tap checkboxes on done tasks with early return guard in `handleToggle()`. Created the `.context-overlay` modal containing reopen, move-to-tomorrow, delete, and cancel action items. Defined `.context-overlay` and `.context-menu` CSS stylings inside `src/index.css`.
+- Files created or modified: src/screens/Today.jsx, src/index.css, DEVLOG.md (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M4-T4: Implement End-of-Day Rollover prompt overlay and button.
+
+
 
 
