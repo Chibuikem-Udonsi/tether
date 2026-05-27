@@ -285,6 +285,13 @@
 - Any known issues or quirks: None.
 - What comes next: V2-M4-T4: Implement End-of-Day Rollover prompt overlay and button.
 
+## 2026-05-27 — V2-M4-T4: Implement End-of-Day Rollover prompt overlay and button
+- What was built: Implemented the "end of day →" button appearing automatically below the task list when undone tasks exist. Created the `.rollover-overlay` bottom sheet showing undone tasks with individual checkbox selection. Pre-selects all undone tasks by default. Clicking the confirmation button moves the selected tasks to tomorrow's date with `rolledOver: true` to display the rolled amber badge. Added extensive beautiful dark-theme CSS styles to the bottom of `src/index.css`.
+- Files created or modified: src/screens/Today.jsx, src/index.css, DEVLOG.md (modified).
+- Any known issues or quirks: None.
+- What comes next: Milestone V2-M5: Ideas conversion flow.
+
+
 
 
 

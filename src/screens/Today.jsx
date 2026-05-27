@@ -28,6 +28,8 @@ export default function Today() {
   const [inputTag, setInputTag] = useState('');
   const [showInput, setShowInput] = useState(false);
   const [contextItem, setContextItem] = useState(null);
+  const [showRollover, setShowRollover] = useState(false);
+  const [rolloverIds, setRolloverIds] = useState(new Set());
 
   const holdTimers = useRef({});
 
@@ -121,10 +123,43 @@ export default function Today() {
     syncItems();
   }
 
+  // Rollover selection toggle
+  function toggleRolloverSelection(id) {
+    setRolloverIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  // Execute rollover
+  function handleRollover() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+    rolloverIds.forEach(id => {
+      updateItem(id, {
+        date: tomorrowStr,
+        rolledOver: true,
+      });
+    });
+
+    setShowRollover(false);
+    setRolloverIds(new Set());
+    syncItems();
+  }
+
   // Filter tasks for today's date only
   const todayTasks = allItems.filter(item => 
     item.tier === 'day' && item.date === todayStr()
   );
+
+  const undoneTasks = todayTasks.filter(item => !item.done);
 
   return (
     <div>
@@ -167,6 +202,18 @@ export default function Today() {
           ))
         )}
 
+        {undoneTasks.length > 0 && (
+          <button
+            className="end-of-day-btn"
+            onClick={() => {
+              setRolloverIds(new Set(undoneTasks.map(t => t.id)));
+              setShowRollover(true);
+            }}
+          >
+            end of day →
+          </button>
+        )}
+
         {showInput ? (
           <div className="input-row" style={{ marginTop: 'var(--space-md)' }}>
             <input
@@ -206,6 +253,48 @@ export default function Today() {
             <button onClick={() => handleMoveToTomorrow(contextItem)}>Move to tomorrow</button>
             <button onClick={() => { handleDelete(contextItem); setContextItem(null); }}>Delete</button>
             <button onClick={() => setContextItem(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {showRollover && (
+        <div className="rollover-overlay" onClick={() => setShowRollover(false)}>
+          <div className="rollover-sheet" onClick={e => e.stopPropagation()}>
+            <div className="rollover-header">
+              <span className="rollover-title">End of day</span>
+              <span className="rollover-sub">
+                {undoneTasks.length} task{undoneTasks.length !== 1 ? 's' : ''} unfinished.
+                Select what to roll to tomorrow.
+              </span>
+            </div>
+
+            <div className="rollover-list">
+              {undoneTasks.map(task => (
+                <label key={task.id} className="rollover-row">
+                  <input
+                    type="checkbox"
+                    checked={rolloverIds.has(task.id)}
+                    onChange={() => toggleRolloverSelection(task.id)}
+                  />
+                  <span>{task.title}</span>
+                </label>
+              ))}
+            </div>
+
+            <div className="rollover-actions">
+              <button
+                className="confirm-btn"
+                onClick={handleRollover}
+              >
+                Roll selected to tomorrow
+              </button>
+              <button
+                className="dismiss-btn"
+                onClick={() => setShowRollover(false)}
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         </div>
       )}
