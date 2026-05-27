@@ -859,3 +859,63 @@ body {
     width: 100%;
   }
 }
+
+/* ============================================
+   V2 PLAN SCREEN STYLES
+   ============================================ */
+
+/* Indent level for children */
+.children-list {
+  margin-left: var(--space-md);
+  margin-top: var(--space-sm);
+  border-left: 1px solid var(--border-default);
+  padding-left: var(--space-sm);
+}
+
+/* Milestone row — lighter than goal-card */
+.milestone-row {
+  padding: var(--space-xs) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.milestone-row-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.milestone-title {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* Task row — minimal, no card */
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 4px 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.task-row input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* Expand toggle */
+.expand-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  padding: 2px 6px;
+  transition: color 0.15s ease;
+}
+
+.expand-btn:hover {
+  color: var(--text-secondary);
+}
