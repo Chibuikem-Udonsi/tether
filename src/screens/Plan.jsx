@@ -66,7 +66,7 @@ export default function Plan() {
     let childTier;
     let childDate = null;
 
-    if (parent.type === ITEM_TYPES.GOAL) {
+    if (parent.type === ITEM_TYPES.GOAL || parent.type === ITEM_TYPES.PROJECT) {
       childType = ITEM_TYPES.MILESTONE;
       childTier = ITEM_TIERS.WEEK;
     } else if (parent.type === ITEM_TYPES.MILESTONE) {
@@ -132,7 +132,7 @@ export default function Plan() {
 
   // Filter top-level goals for the active tab (week or month)
   const visibleGoals = allItems.filter(
-    item => item.type === ITEM_TYPES.GOAL && 
+    item => (item.type === ITEM_TYPES.GOAL || item.type === ITEM_TYPES.PROJECT) && 
             item.tier === (activeTab === 'week' ? ITEM_TIERS.WEEK : ITEM_TIERS.MONTH) && 
             item.parentId === null
   );
