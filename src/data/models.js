@@ -68,6 +68,8 @@ export function createIdea({ text }) {
     id: uid(),
     text,
     createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    converted: false,
+    convertedTo: null,
   };
 }
 
