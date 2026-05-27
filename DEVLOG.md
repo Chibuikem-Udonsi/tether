@@ -273,4 +273,11 @@
 - Any known issues or quirks: None.
 - What comes next: V2-M4-T2: Implement "From" parent tag layout and styling in Today.jsx.
 
+## 2026-05-27 — V2-M4-T2: Implement "From" parent tag layout and styling in Today.jsx
+- What was built: Added `getParentTitle(parentId)` helper to retrieve the parent item title. Wrapped Today's TaskCard list mapping in `.task-card-wrapper` and conditionally displayed `from → [parent title]` using the `.task-from` class. Added supporting CSS rules at the end of `src/index.css`.
+- Files created or modified: src/screens/Today.jsx, src/index.css, DEVLOG.md (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M4-T3: Implement Press-and-Hold context menu for completed tasks.
+
+
 

@@ -33,6 +33,12 @@ export default function Today() {
     setAllItems(getAllItems());
   }
 
+  // Helper — get parent title from allItems
+  function getParentTitle(parentId) {
+    const parent = allItems.find(i => i.id === parentId);
+    return parent?.title || null;
+  }
+
   // Add impromptu task
   function handleAdd() {
     if (!inputText.trim()) return;
@@ -93,16 +99,22 @@ export default function Today() {
           </div>
         ) : (
           todayTasks.map(item => (
-            <TaskCard
-              key={item.id}
-              text={item.title}
-              done={item.done}
-              tag={item.tag}
-              doneAt={item.doneAt}
-              rolledOver={item.rolledOver}
-              onToggle={() => handleToggle(item)}
-              onDelete={() => handleDelete(item)}
-            />
+            <div key={item.id} className="task-card-wrapper">
+              {item.parentId && (
+                <span className="task-from">
+                  from → {getParentTitle(item.parentId)}
+                </span>
+              )}
+              <TaskCard
+                text={item.title}
+                done={item.done}
+                tag={item.tag}
+                doneAt={item.doneAt}
+                rolledOver={item.rolledOver}
+                onToggle={() => handleToggle(item)}
+                onDelete={() => handleDelete(item)}
+              />
+            </div>
           ))
         )}
 

@@ -992,3 +992,20 @@ body {
   margin-bottom: var(--space-sm);
   margin-left: var(--space-xs);
 }
+
+/* ============================================
+   V2 TODAY SCREEN STYLES
+   ============================================ */
+
+.task-card-wrapper {
+  margin-bottom: var(--space-sm);
+}
+
+/* From tag above task card */
+.task-from {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  padding-left: var(--space-xs);
+}
