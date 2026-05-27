@@ -1172,3 +1172,157 @@ body {
 .rollover-actions .dismiss-btn:hover {
   color: var(--text-secondary);
 }
+
+/* ============================================
+   V2 M5 — IDEAS CONVERSION FLOW
+   ============================================ */
+
+/* Conversion overlay and sheet */
+.convert-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1000;
+}
+
+.convert-sheet {
+  background: var(--bg-secondary);
+  width: 100%;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border-top: 1px solid var(--border-default);
+}
+
+.convert-sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.convert-sheet-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.convert-sheet-idea {
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  font-style: italic;
+  margin: 0;
+}
+
+.convert-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.convert-option-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.convert-option-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg-input);
+}
+
+.convert-option-title {
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.convert-option-sub {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.convert-cancel {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  padding: var(--space-xs) 0;
+  text-align: center;
+  font-family: var(--font-base);
+  transition: color 0.15s;
+}
+
+.convert-cancel:hover {
+  color: var(--text-secondary);
+}
+
+/* IdeaItem — convert button */
+.idea-convert-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.idea-convert-btn:hover {
+  color: var(--accent);
+}
+
+/* IdeaItem — converted badge */
+.idea-converted-badge {
+  font-size: var(--font-size-xs);
+  color: var(--accent);
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* Voice input button */
+.voice-btn {
+  background: none;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-base);
+}
+
+.voice-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-secondary);
+}
+
+.voice-btn.listening {
+  border-color: var(--accent);
+  color: var(--accent);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
