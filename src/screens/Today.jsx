@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import TaskCard from '../components/TaskCard.jsx';
 import AddButton from '../components/AddButton.jsx';
-import { getTasks, saveTasks } from '../data/storage.js';
-import { createTask } from '../data/models.js';
+import { getAllItems, addItem, updateItem, deleteItem } from '../data/itemStorage.js';
+import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
+import { bubbleProgress } from '../data/progressUtils.js';
 
 // Today's date nicely formatted for the header subtitle
 const todayHeaderStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -22,56 +23,61 @@ function formatTime(date = new Date()) {
 }
 
 export default function Today() {
-  const [tasks, setTasks] = useState(() => getTasks());
+  const [allItems, setAllItems] = useState(() => getAllItems());
   const [inputText, setInputText] = useState('');
   const [inputTag, setInputTag] = useState('');
   const [showInput, setShowInput] = useState(false);
 
-  // Save to storage whenever tasks change
-  useEffect(() => {
-    if (tasks.length >= 0) {
-      saveTasks(tasks);
-    }
-  }, [tasks]);
+  // Sync helper
+  function syncItems() {
+    setAllItems(getAllItems());
+  }
 
-  // Add task handler
+  // Add impromptu task
   function handleAdd() {
     if (!inputText.trim()) return;
-    const newTask = createTask({
-      text: inputText.trim(),
-      tag: inputTag || undefined,
-      date: todayStr()
-    });
-    setTasks(prev => [...prev, newTask]);
+    addItem(createItem({
+      title: inputText.trim(),
+      type: ITEM_TYPES.TASK,
+      tier: ITEM_TIERS.DAY,
+      date: todayStr(),
+      tag: inputTag || null,
+      parentId: null,
+    }));
     setInputText('');
     setInputTag('');
     setShowInput(false);
+    syncItems();
   }
 
   // Toggle task status
-  function handleToggle(id) {
-    setTasks(prev =>
-      prev.map(task => {
-        if (task.id === id) {
-          const nowDone = !task.done;
-          return {
-            ...task,
-            done: nowDone,
-            doneAt: nowDone ? formatTime() : null
-          };
-        }
-        return task;
-      })
-    );
+  function handleToggle(item) {
+    if (item.done) return; // Locked: completed tasks can only be reopened via context menu (press-and-hold)
+    const timeStr = formatTime();
+    updateItem(item.id, { done: true, doneAt: timeStr });
+    bubbleProgress(item.id);
+    syncItems();
   }
 
   // Delete task
-  function handleDelete(id) {
-    setTasks(prev => prev.filter(task => task.id !== id));
+  function handleDelete(item) {
+    if (item.parentId) {
+      const parent = allItems.find(i => i.id === item.parentId);
+      if (parent) {
+        updateItem(item.parentId, {
+          childIds: parent.childIds.filter(id => id !== item.id)
+        });
+      }
+    }
+    deleteItem(item.id);
+    if (item.parentId) bubbleProgress(item.parentId);
+    syncItems();
   }
 
   // Filter tasks for today's date only
-  const todayTasks = tasks.filter(task => task.date === todayStr());
+  const todayTasks = allItems.filter(item => 
+    item.tier === 'day' && item.date === todayStr()
+  );
 
   return (
     <div>
@@ -86,12 +92,16 @@ export default function Today() {
             <p>Nothing here yet</p>
           </div>
         ) : (
-          todayTasks.map(task => (
+          todayTasks.map(item => (
             <TaskCard
-              key={task.id}
-              {...task}
-              onToggle={() => handleToggle(task.id)}
-              onDelete={() => handleDelete(task.id)}
+              key={item.id}
+              text={item.title}
+              done={item.done}
+              tag={item.tag}
+              doneAt={item.doneAt}
+              rolledOver={item.rolledOver}
+              onToggle={() => handleToggle(item)}
+              onDelete={() => handleDelete(item)}
             />
           ))
         )}
@@ -130,3 +140,4 @@ export default function Today() {
     </div>
   );
 }
+

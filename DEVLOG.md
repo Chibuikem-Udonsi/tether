@@ -267,6 +267,10 @@
 - What was built: Completely rebuilt Projects.jsx and ProjectDetail.jsx to use the V2 unified Item data layer (`tether_items`). Implemented the convert-to-goal flow promoting projects to weekly or monthly goals via `tier` properties. Rebuilt the milestone and milestone task management in ProjectDetail.jsx so that they are created as V2 Items under `tether_items`, ensuring that toggling tasks or milestones auto-calculates progress and bubbles it up to the project list level. Adjusted Plan.jsx filtering and child creation to fully support converted projects.
 - Files created or modified: `src/screens/Projects.jsx`, `src/screens/ProjectDetail.jsx`, `src/screens/Plan.jsx`, `src/index.css` (modified), `DEVLOG.md` (modified).
 - Any known issues or quirks: None. Builds and lints flawlessly with zero warnings.
-- What comes next: Milestone V2-M4: Today screen upgrade.
+## 2026-05-27 — V2-M4-T1: Migrate Today.jsx core data layer to tether_items
+- What was built: Upgraded Today.jsx to load tasks from the unified tether_items store, filtered by tier 'day' and date todayStr(). Removed legacy V1 getTasks/saveTasks storage helpers and the useEffect save block. Mapped TaskCard props explicitly to support title mapping and added early return guard to handleToggle to lock checked items.
+- Files created or modified: src/screens/Today.jsx, DEVLOG.md (modified).
+- Any known issues or quirks: None.
+- What comes next: V2-M4-T2: Implement "From" parent tag layout and styling in Today.jsx.
 
 
