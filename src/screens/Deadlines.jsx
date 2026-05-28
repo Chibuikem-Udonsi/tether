@@ -38,25 +38,38 @@ function getUrgencyClass(daysLeft, done) {
 async function parseDeadlineInput(text) {
   const today = new Date().toISOString().split('T')[0];
 
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': import.meta.env.VITE_ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
+      'Authorization': `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`,
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
+      model: 'llama-3.3-70b-versatile',
       max_tokens: 200,
       messages: [{
         role: 'user',
-        content: `Today is ${today}. Extract the deadline title and due date from this text.
-Return ONLY a JSON object with no extra text, no markdown, no explanation:
-{ "title": string, "dueDate": "YYYY-MM-DD" }
+        content: `Today is ${today} (YYYY-MM-DD). Parse the user's deadline note and return ONLY a JSON object — no markdown, no explanation, no extra text:
+{ "title": string, "dueDate": "YYYY-MM-DD" | null }
 
-If no date is mentioned, set dueDate to null.
-Capitalise the title properly.
+TITLE RULES — generate a smart, concise title (3–6 words):
+- Extract the WHAT, not the how or when.
+- Never repeat the full sentence. Never start with "I need to", "I have to", or similar filler.
+- Use title case. Use an em dash for notable context (e.g. "Heimdal Prototype — NEXTGEN").
+- Examples:
+  "i need to submit my math assignment before friday" → "Math Assignment Submission"
+  "my mom wants me to clean the house this weekend" → "Clean House for Mom"
+  "i have to finish the heimdal prototype for the nextgen challenge" → "Heimdal Prototype — NEXTGEN"
+  "submit haps report by june 10" → "HAPS Report Submission"
+
+DATE RULES — resolve relative dates using today (${today}):
+- "tomorrow" = today + 1 day.
+- "this Friday" = the coming Friday of the current week.
+- "next week Friday" = the Friday of next week (7+ days away).
+- "end of month" = last day of the current month.
+- "next month" = first day of next month.
+- If a specific date like "June 10" is given, resolve to the correct year.
+- Return null ONLY if there is absolutely no date reference in the text.
 
 Text: "${text}"`,
       }],
@@ -64,7 +77,7 @@ Text: "${text}"`,
   });
 
   const data = await response.json();
-  const raw = data.content?.[0]?.text || '';
+  const raw = data.choices?.[0]?.message?.content || '';
 
   try {
     return JSON.parse(raw.trim());
@@ -74,16 +87,14 @@ Text: "${text}"`,
 }
 
 async function suggestMilestones(parsed) {
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': import.meta.env.VITE_ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
+      'Authorization': `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`,
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
+      model: 'llama-3.3-70b-versatile',
       max_tokens: 400,
       messages: [{
         role: 'user',
@@ -100,7 +111,7 @@ Due: ${parsed.dueDate || 'no date set'}`,
   });
 
   const data = await response.json();
-  const raw = data.content?.[0]?.text || '[]';
+  const raw = data.choices?.[0]?.message?.content || '[]';
 
   try {
     return JSON.parse(raw.trim());

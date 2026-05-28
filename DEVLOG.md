@@ -354,3 +354,15 @@
 - Any known issues or quirks: None. `npm run build` passes — 39 modules, no errors.
 - What comes next: User must add real Anthropic API key to `.env.local`, then run smoke test per SKILL.md checklist.
 
+## 2026-05-28 — V2-M7-Refinement: Swap Anthropic to Groq & Prompt Upgrades
+- What was built:
+  - Swapped both AI backend calls in `Deadlines.jsx` to Groq OpenAI-compatible API endpoints.
+  - Replaced Anthropic headers and response JSON traversal (e.g. `data.content[0].text` to `data.choices[0].message.content`).
+  - Switched parsing model to `llama-3.3-70b-versatile` for high-fidelity natural language parsing.
+  - Rewrote the parsing prompt to support smart 3-6 word ChatGPT-style titles (extracting the "what" and stripping structural noise/fillers) and resolving relative dates (tomorrow, this Friday, next week Friday, end of month, next month) anchoring from today's system date.
+  - Confirmed zero leftovers of Anthropic keys.
+- Files created or modified: `src/screens/Deadlines.jsx` (modified), `DEVLOG.md` (modified).
+- Any known issues or quirks: None. Passes npm run build with 0 errors.
+- What comes next: Test the smart parsing and milestone generation in the dev server under `http://localhost:5174/`.
+
+
