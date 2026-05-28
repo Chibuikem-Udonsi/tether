@@ -320,3 +320,37 @@
 - Files created or modified: `DEVLOG.md` (modified).
 - Any known issues or quirks: None. Milestone V2-M5 is 100% complete and fully verified.
 - What comes next: Milestone V2-M6: UI Overhaul.
+
+## 2026-05-28 — V2-M7 Pre-flight: .env.local + API key setup
+- What was built: Created `.env.local` at project root with `VITE_ANTHROPIC_API_KEY=your_key_here` placeholder. Confirmed `.env.local` is already covered by `.gitignore` via the `*.local` glob rule — no changes needed to `.gitignore`.
+- Files created or modified: `.env.local` (created).
+- Any known issues or quirks: User must replace `your_key_here` with real Anthropic API key before testing AI features.
+- What comes next: V2-M7-T1 (Update createDeadline in models.js).
+
+## 2026-05-28 — V2-M7-T1: Update createDeadline in models.js
+- What was built: Added `itemId` param (default `null`) and `createdAt` ISO timestamp to the `createDeadline` factory function. `itemId` links a deadline to a project Item in `tether_items` — used in the M7 project path.
+- Files created or modified: `src/data/models.js` (modified).
+- Any known issues or quirks: Existing deadlines in localStorage won't have `itemId` or `createdAt` — both are safely ignored at render time.
+- What comes next: V2-M7-T2 (Wire InputSheet + AI parse flow into Deadlines.jsx).
+
+## 2026-05-28 — V2-M7-T2/T3/T4: Full Deadlines screen rewrite — AI parse, classify, project path
+- What was built: Replaced the old three-field form (title + date picker + tag select) with the three-step AI flow:
+  - Step 1 (Parse): InputSheet collects natural language input. On submit, fetches Anthropic API to extract `{ title, dueDate }` with animated loading dots during the call.
+  - Step 2 (Classify): A classify sheet displays the parsed title and date and asks "Single task or project with steps?".
+  - Step 3a (Single task): `handleCreateSingleTask()` calls `createDeadline()` directly with `itemId: null`.
+  - Step 3b (Project path): A second Anthropic API call suggests 3–5 milestones returned as a JSON array. User sees pre-selected checkboxes and can deselect. Confirming calls `handleCreateProject()`, which creates a Project Item, Milestone Items as children (via `addItem`/`updateItem`), and a deadline with `itemId` pointing to the project.
+  - `resetFlow()` clears all transient state after any terminal action.
+  - All Anthropic fetch calls include `x-api-key`, `anthropic-version`, and `anthropic-dangerous-direct-browser-access` headers.
+- Files created or modified: `src/screens/Deadlines.jsx` (full rewrite).
+- Any known issues or quirks: None. Build passes.
+- What comes next: V2-M7-T5 (Escalating urgency tiers + DeadlineRow urgencyClass prop).
+
+## 2026-05-28 — V2-M7-T5: Escalating urgency tiers + DeadlineRow update + all M7 CSS
+- What was built:
+  - `DeadlineRow.jsx`: replaced `isUrgent` boolean with `urgencyClass` prop (string: `''` | `'urgent'` | `'critical'`). Applied to `.days-left-badge` className.
+  - `Deadlines.jsx`: added `getUrgencyClass(daysLeft, done)` helper — returns `'critical'` at ≤1 day (including overdue), `'urgent'` at ≤3 days, `''` otherwise. Passed as `urgencyClass` prop to each `DeadlineRow`.
+  - `index.css`: updated `.days-left-badge.urgent` to use hardcoded dark amber colors; added `.days-left-badge.critical` with dark red + `pulse-badge` keyframe animation. Appended all M7-specific CSS: `.ai-loading`, `.ai-loading-dot`, `.ai-loading-text` with `dot-bounce` animation; `.classify-sheet`, `.classify-parsed`, `.classify-title`, `.classify-date`, `.classify-question`, `.classify-options`, `.classify-btn`, `.classify-btn-title`, `.classify-btn-sub`, `.classify-cancel`; `.milestone-confirm-sheet`, `.milestone-confirm-label`, `.milestone-confirm-sub`, `.milestone-confirm-list`, `.milestone-confirm-row`. Both new sheets animate in via the existing `item-enter` keyframe.
+- Files created or modified: `src/components/DeadlineRow.jsx` (modified), `src/index.css` (modified), `DEVLOG.md` (modified).
+- Any known issues or quirks: None. `npm run build` passes — 39 modules, no errors.
+- What comes next: User must add real Anthropic API key to `.env.local`, then run smoke test per SKILL.md checklist.
+

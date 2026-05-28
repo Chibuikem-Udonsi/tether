@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import DeadlineRow from '../components/DeadlineRow.jsx';
 import AddButton from '../components/AddButton.jsx';
+import InputSheet from '../components/InputSheet.jsx';
 import { getDeadlines, saveDeadlines } from '../data/storage.js';
 import { createDeadline } from '../data/models.js';
+import { addItem, getAllItems, updateItem } from '../data/itemStorage.js';
+import { createItem, ITEM_TYPES } from '../data/itemModels.js';
 
 // Calculate days remaining dynamically
 function computeDaysLeft(dueDateStr) {
   if (!dueDateStr) return 0;
-  // Parse date safely preventing timezone shifts
   const parts = dueDateStr.split('-');
   if (parts.length !== 3) return 0;
   const due = new Date(parts[0], parts[1] - 1, parts[2]);
@@ -18,12 +20,119 @@ function computeDaysLeft(dueDateStr) {
   return diff;
 }
 
+function formatDisplayDate(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return dateStr;
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+}
+
+function getUrgencyClass(daysLeft, done) {
+  if (done || daysLeft === null || daysLeft === undefined) return '';
+  if (daysLeft <= 1) return 'critical';
+  if (daysLeft <= 3) return 'urgent';
+  return '';
+}
+
+async function parseDeadlineInput(text) {
+  const today = new Date().toISOString().split('T')[0];
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': import.meta.env.VITE_ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 200,
+      messages: [{
+        role: 'user',
+        content: `Today is ${today}. Extract the deadline title and due date from this text.
+Return ONLY a JSON object with no extra text, no markdown, no explanation:
+{ "title": string, "dueDate": "YYYY-MM-DD" }
+
+If no date is mentioned, set dueDate to null.
+Capitalise the title properly.
+
+Text: "${text}"`,
+      }],
+    }),
+  });
+
+  const data = await response.json();
+  const raw = data.content?.[0]?.text || '';
+
+  try {
+    return JSON.parse(raw.trim());
+  } catch {
+    return { title: text.trim(), dueDate: null };
+  }
+}
+
+async function suggestMilestones(parsed) {
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': import.meta.env.VITE_ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 400,
+      messages: [{
+        role: 'user',
+        content: `Suggest 3-5 milestones for this project deadline.
+Return ONLY a JSON array of strings with no extra text, no markdown:
+["Milestone 1", "Milestone 2", "Milestone 3"]
+
+Keep each milestone short (under 8 words), actionable, and ordered logically.
+
+Project: "${parsed.title}"
+Due: ${parsed.dueDate || 'no date set'}`,
+      }],
+    }),
+  });
+
+  const data = await response.json();
+  const raw = data.content?.[0]?.text || '[]';
+
+  try {
+    return JSON.parse(raw.trim());
+  } catch {
+    return [];
+  }
+}
+
+function resetFlow(setters) {
+  setters.setNaturalInput('');
+  setters.setParsed(null);
+  setters.setClassifyStep(false);
+  setters.setMilestones([]);
+  setters.setIsSuggesting(false);
+  setters.setShowInput(false);
+  setters.setIsParsing(false);
+}
+
 export default function Deadlines() {
-  const [deadlines, setDeadlines] = useState(() => getDeadlines());
-  const [showInput, setShowInput] = useState(false);
-  const [inputTitle, setInputTitle] = useState('');
-  const [inputDate, setInputDate] = useState('');
-  const [inputTag, setInputTag] = useState('');
+  const [deadlines, setDeadlines]       = useState(() => getDeadlines());
+  const [showInput, setShowInput]       = useState(false);
+  const [naturalInput, setNaturalInput] = useState('');
+  const [isParsing, setIsParsing]       = useState(false);
+  const [parsed, setParsed]             = useState(null);
+  const [classifyStep, setClassifyStep] = useState(false);
+  const [milestones, setMilestones]     = useState([]);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+
+  const setters = {
+    setNaturalInput, setParsed, setClassifyStep,
+    setMilestones, setIsSuggesting, setShowInput, setIsParsing,
+  };
 
   // Save to storage whenever deadlines change
   useEffect(() => {
@@ -32,19 +141,97 @@ export default function Deadlines() {
     }
   }, [deadlines]);
 
-  // Add deadline handler
-  function handleAdd() {
-    if (!inputTitle.trim() || !inputDate) return;
+  // Step 1 — AI parse submitted text
+  async function handleNaturalSubmit(text) {
+    if (!text.trim()) return;
+    setNaturalInput(text);
+    setShowInput(false);
+    setIsParsing(true);
+    try {
+      const result = await parseDeadlineInput(text);
+      setParsed(result);
+      setClassifyStep(true);
+    } catch {
+      setParsed({ title: text.trim(), dueDate: null });
+      setClassifyStep(true);
+    } finally {
+      setIsParsing(false);
+    }
+  }
+
+  // Step 3a — Single task path
+  function handleCreateSingleTask() {
+    if (!parsed) return;
     const newDeadline = createDeadline({
-      title: inputTitle.trim(),
-      dueDate: inputDate,
-      tag: inputTag || undefined
+      title: parsed.title,
+      dueDate: parsed.dueDate,
+      tag: null,
+      itemId: null,
     });
     setDeadlines(prev => [...prev, newDeadline]);
-    setInputTitle('');
-    setInputDate('');
-    setInputTag('');
-    setShowInput(false);
+    resetFlow(setters);
+  }
+
+  // Step 3b — Project path: request milestone suggestions
+  async function handleSuggestMilestones() {
+    if (!parsed) return;
+    setIsSuggesting(true);
+    setClassifyStep(false);
+    try {
+      const suggestions = await suggestMilestones(parsed);
+      setMilestones(suggestions.map((text, i) => ({
+        id: i,
+        text,
+        selected: true,
+      })));
+    } catch {
+      setMilestones([]);
+    } finally {
+      setIsSuggesting(false);
+    }
+  }
+
+  // Step 3b — Confirm: create project Item + milestones + linked deadline
+  function handleCreateProject() {
+    if (!parsed) return;
+
+    // Create project Item in tether_items
+    const project = createItem({
+      title: parsed.title,
+      type: ITEM_TYPES.PROJECT,
+      tier: null,
+      dueDate: parsed.dueDate,
+      parentId: null,
+    });
+    addItem(project);
+
+    // Create selected milestone Items as children
+    const selectedMilestones = milestones.filter(m => m.selected);
+    const childIds = [];
+    selectedMilestones.forEach(m => {
+      const milestone = createItem({
+        title: m.text,
+        type: ITEM_TYPES.MILESTONE,
+        tier: null,
+        parentId: project.id,
+      });
+      addItem(milestone);
+      childIds.push(milestone.id);
+    });
+
+    // Update project with childIds
+    updateItem(project.id, { childIds });
+
+    // Create deadline linked to the project
+    const newDeadline = createDeadline({
+      title: parsed.title,
+      dueDate: parsed.dueDate,
+      tag: null,
+      itemId: project.id,
+    });
+    setDeadlines(prev => [...prev, newDeadline]);
+
+    resetFlow(setters);
   }
 
   // Toggle done status
@@ -69,6 +256,8 @@ export default function Deadlines() {
     .filter(d => d.done)
     .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
+  const isFlowActive = isParsing || classifyStep || isSuggesting || milestones.length > 0;
+
   return (
     <div>
       <div className="screen-header">
@@ -77,7 +266,7 @@ export default function Deadlines() {
       </div>
 
       <div className="screen-pad">
-        {activeDeadlines.length === 0 && completedDeadlines.length === 0 ? (
+        {activeDeadlines.length === 0 && completedDeadlines.length === 0 && !isFlowActive ? (
           <div className="empty-state">
             <span className="empty-state-icon">⧗</span>
             <span className="empty-state-text">Nothing coming up.</span>
@@ -85,18 +274,22 @@ export default function Deadlines() {
         ) : (
           <div>
             {/* Active deadlines */}
-            {activeDeadlines.map(deadline => (
-              <DeadlineRow
-                key={deadline.id}
-                title={deadline.title}
-                dueDate={deadline.dueDate}
-                daysLeft={computeDaysLeft(deadline.dueDate)}
-                tag={deadline.tag}
-                done={deadline.done}
-                onToggle={() => handleToggle(deadline.id)}
-                onDelete={() => handleDelete(deadline.id)}
-              />
-            ))}
+            {activeDeadlines.map(deadline => {
+              const daysLeft = computeDaysLeft(deadline.dueDate);
+              return (
+                <DeadlineRow
+                  key={deadline.id}
+                  title={deadline.title}
+                  dueDate={deadline.dueDate}
+                  daysLeft={daysLeft}
+                  tag={deadline.tag}
+                  done={deadline.done}
+                  urgencyClass={getUrgencyClass(daysLeft, deadline.done)}
+                  onToggle={() => handleToggle(deadline.id)}
+                  onDelete={() => handleDelete(deadline.id)}
+                />
+              );
+            })}
 
             {/* Completed section label */}
             {completedDeadlines.length > 0 && (
@@ -114,6 +307,7 @@ export default function Deadlines() {
                 daysLeft={null}
                 tag={deadline.tag}
                 done={deadline.done}
+                urgencyClass=""
                 onToggle={() => handleToggle(deadline.id)}
                 onDelete={() => handleDelete(deadline.id)}
               />
@@ -121,50 +315,127 @@ export default function Deadlines() {
           </div>
         )}
 
-        {showInput ? (
-          <div className="input-row" style={{ marginTop: 'var(--space-md)', flexDirection: 'column', gap: 'var(--space-sm)' }}>
-            <input
-              className="text-input"
-              placeholder="Deadline title..."
-              value={inputTitle}
-              onChange={e => setInputTitle(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter') handleAdd();
-                if (e.key === 'Escape') setShowInput(false);
-              }}
-              autoFocus
-            />
-            <div style={{ display: 'flex', gap: 'var(--space-sm)', width: '100%' }}>
-              <input
-                type="date"
-                className="text-input"
-                value={inputDate}
-                onChange={e => setInputDate(e.target.value)}
-                style={{ flex: 1, minWidth: 0 }}
-              />
-              <select
-                className="tag-select"
-                value={inputTag}
-                onChange={e => setInputTag(e.target.value)}
-                style={{ flex: 1 }}
-              >
-                <option value="">no tag</option>
-                <option value="project">project</option>
-                <option value="study">study</option>
-                <option value="errand">errand</option>
-                <option value="family">family</option>
-                <option value="media">media</option>
-              </select>
+        {/* AI parsing loading state */}
+        {isParsing && (
+          <div className="ai-loading">
+            <span className="ai-loading-dot" />
+            <span className="ai-loading-dot" />
+            <span className="ai-loading-dot" />
+            <span className="ai-loading-text">Reading your deadline...</span>
+          </div>
+        )}
+
+        {/* Milestone suggestion loading state */}
+        {isSuggesting && (
+          <div className="ai-loading">
+            <span className="ai-loading-dot" />
+            <span className="ai-loading-dot" />
+            <span className="ai-loading-dot" />
+            <span className="ai-loading-text">Suggesting milestones...</span>
+          </div>
+        )}
+
+        {/* Step 2 — Classify sheet */}
+        {classifyStep && parsed && (
+          <div className="classify-sheet">
+            <div className="classify-parsed">
+              <span className="classify-title">"{parsed.title}"</span>
+              {parsed.dueDate && (
+                <span className="classify-date">
+                  due {formatDisplayDate(parsed.dueDate)}
+                </span>
+              )}
             </div>
-            <div style={{ display: 'flex', gap: 'var(--space-sm)', alignSelf: 'flex-end' }}>
-              <button className="confirm-btn" onClick={() => setShowInput(false)} style={{ borderColor: 'transparent', color: 'var(--text-muted)' }}>Cancel</button>
-              <button className="confirm-btn" onClick={handleAdd}>Add</button>
+
+            <p className="classify-question">Is this a single task or a project?</p>
+
+            <div className="classify-options">
+              <button
+                className="classify-btn"
+                onClick={handleCreateSingleTask}
+              >
+                <span className="classify-btn-title">Single task</span>
+                <span className="classify-btn-sub">Just add the deadline</span>
+              </button>
+              <button
+                className="classify-btn"
+                onClick={handleSuggestMilestones}
+              >
+                <span className="classify-btn-title">Project with steps</span>
+                <span className="classify-btn-sub">Break it into milestones</span>
+              </button>
+            </div>
+
+            <button
+              className="classify-cancel"
+              onClick={() => resetFlow(setters)}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+
+        {/* Step 3b — Milestone confirmation sheet */}
+        {milestones.length > 0 && (
+          <div className="milestone-confirm-sheet">
+            <p className="milestone-confirm-label">Suggested milestones</p>
+            <p className="milestone-confirm-sub">Deselect any you don't want</p>
+
+            <div className="milestone-confirm-list">
+              {milestones.map(m => (
+                <div key={m.id} className="milestone-confirm-row">
+                  <input
+                    type="checkbox"
+                    checked={m.selected}
+                    onChange={() => setMilestones(prev =>
+                      prev.map(x => x.id === m.id ? { ...x, selected: !x.selected } : x)
+                    )}
+                  />
+                  <span>{m.text}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="classify-options">
+              <button
+                className="sheet-submit-btn"
+                onClick={handleCreateProject}
+              >
+                Create project + deadline
+              </button>
+              <button
+                className="classify-cancel"
+                onClick={() => {
+                  setMilestones([]);
+                  setClassifyStep(true);
+                }}
+              >
+                Back
+              </button>
             </div>
           </div>
-        ) : (
+        )}
+
+        {/* Add button — hidden during active flow */}
+        {!isFlowActive && (
           <AddButton label="add deadline" onClick={() => setShowInput(true)} />
         )}
       </div>
+
+      {/* InputSheet — plain text, no tags, voice enabled */}
+      <InputSheet
+        open={showInput}
+        onClose={() => {
+          setShowInput(false);
+          setNaturalInput('');
+        }}
+        onSubmit={handleNaturalSubmit}
+        label="NEW DEADLINE"
+        placeholder={`"Submit report by June 10" or "finish project before Friday..."`}
+        submitLabel={isParsing ? 'Parsing...' : 'Parse'}
+        showTags={false}
+        showVoice={true}
+      />
     </div>
   );
 }

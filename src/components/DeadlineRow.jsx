@@ -8,8 +8,7 @@ function formatDueDate(dateStr) {
   return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
 }
 
-export default function DeadlineRow({ title, dueDate, daysLeft, tag, done, onToggle, onDelete }) {
-  const isUrgent = daysLeft <= 3 && !done;
+export default function DeadlineRow({ title, dueDate, daysLeft, tag, done, urgencyClass = '', onToggle, onDelete }) {
   const displayDate = formatDueDate(dueDate);
 
   return (
@@ -47,18 +46,18 @@ export default function DeadlineRow({ title, dueDate, daysLeft, tag, done, onTog
           <span className="deadline-date" style={{ display: 'block', fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)', marginTop: '2px' }}>due: {displayDate}</span>
         </div>
       </div>
-      
+
       <div className="deadline-right" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', flexShrink: 0 }}>
         {daysLeft !== undefined && daysLeft !== null && !done && (
-          <span className={`days-left-badge ${isUrgent ? 'urgent' : ''}`}>
+          <span className={`days-left-badge ${urgencyClass}`}>
             {daysLeft === 0 ? 'today' : daysLeft === 1 ? '1 day left' : daysLeft < 0 ? 'overdue' : `${daysLeft} days left`}
           </span>
         )}
         {tag && <Tag label={tag} />}
         {onDelete && (
-          <button 
-            className="delete-btn" 
-            onClick={(e) => { e.stopPropagation(); onDelete(); }} 
+          <button
+            className="delete-btn"
+            onClick={(e) => { e.stopPropagation(); onDelete(); }}
             title="Delete deadline"
           >
             &times;
@@ -68,4 +67,3 @@ export default function DeadlineRow({ title, dueDate, daysLeft, tag, done, onTog
     </div>
   );
 }
-

@@ -74,13 +74,15 @@ export function createIdea({ text }) {
 }
 
 // Deadline — used in Deadlines screen
-export function createDeadline({ title, dueDate, tag = '' }) {
+export function createDeadline({ title, dueDate, tag = '', itemId = null }) {
   return {
     id: uid(),
     title,
     dueDate,            // 'YYYY-MM-DD'
     tag,
     done: false,
+    itemId,             // ID of linked Item (project) — null for single tasks
+    createdAt: new Date().toISOString(),
     // daysLeft is computed on render, not stored
   };
 }
