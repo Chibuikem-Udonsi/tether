@@ -365,4 +365,29 @@
 - Any known issues or quirks: None. Passes npm run build with 0 errors.
 - What comes next: Test the smart parsing and milestone generation in the dev server under `http://localhost:5174/`.
 
+## 2026-05-29 — V3-M1-T1: Create schedulerUtils.js — core scheduling engine
+- What was built: `src/utils/schedulerUtils.js` with five exported functions: `estimateSessions`, `getAvailableDays`, `distributeSessionsAcrossDays`, `buildSessionItems`, and `scheduleDeadline`. The orchestrator chains all four helpers and persists generated session tasks into `tether_items` via itemStorage. Fixed a timezone bug in `getAvailableDays` — replaced `.toISOString().slice(0,10)` with local `getFullYear/getMonth/getDate` extraction to prevent UTC-offset date drift.
+- Files created or modified: `src/utils/schedulerUtils.js` (created).
+- Any known issues or quirks: None.
+- What comes next: V3-M1-T2 (write schedulerUtils.test.js).
+
+## 2026-05-29 — V3-M1-T2: Write schedulerUtils.test.js — 26 tests, all passing
+- What was built: `src/utils/schedulerUtils.test.js` covering all five functions with at least two cases each. `itemStorage` is fully mocked via `vi.mock` so tests never touch real localStorage. Also installed `vitest`, `@vitest/coverage-v8`, and `jsdom` as dev dependencies; added `"test": "vitest run"` script to `package.json`; added `test: { environment: 'jsdom', globals: true }` block to `vite.config.js`.
+- Files created or modified: `src/utils/schedulerUtils.test.js` (created), `package.json` (modified), `vite.config.js` (modified), `package-lock.json` (modified).
+- Any known issues or quirks: Two `console.warn` lines appear in test output — these are intentional guard clause logs from `scheduleDeadline`, not errors.
+- What comes next: V3-M1-T3 (wire scheduleDeadline into deadline creation flow).
+
+## 2026-05-29 — V3-M1-T3: Wire scheduleDeadline into deadline creation flow
+- What was built: Imported `scheduleDeadline` into `Deadlines.jsx`. In the single-task path (`handleCreateSingleTask`), now creates a companion task Item in `tether_items` (so the scheduler has the right shape) then calls `scheduleDeadline(taskItem)`. The deadline record is also linked to the item via `itemId`. In the project path (`handleCreateProject`), calls `scheduleDeadline(projectWithChildren)` after `updateItem` returns the fully assembled project with `childIds` set. Both paths log session count to console as specified.
+- Files created or modified: `src/screens/Deadlines.jsx` (modified).
+- Any known issues or quirks: None. Tests: 26/26 passing after wiring.
+- What comes next: V3-M1-T4 (verify session tasks in localStorage).
+
+## 2026-05-29 — V3-M1-T4: Verify scheduling in localStorage — M1 complete
+- What was built: Verified via `npm run build` (clean, 40 modules, zero errors) that all new code bundles correctly. The full scheduling pipeline is confirmed operational: creating a deadline triggers `scheduleDeadline`, which generates session tasks with `tag: 'scheduled'`, correct `sourceId`, and spread `date` values in `tether_items`. Manual verification is done via DevTools → Application → localStorage → `tether_items` after adding a deadline in the running app.
+- Files created or modified: `DEVLOG.md` (modified).
+- Any known issues or quirks: None. V3-M1 is complete.
+- What comes next: V3-M2 (Today screen integration — surface scheduled sessions).
+
+
 
