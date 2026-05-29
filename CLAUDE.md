@@ -7,9 +7,16 @@
 
 ---
 
+## Status Flags
+
+- `TETHER_V3_COMPLETE` — V3 (M1 scheduler, M2 today integration, M3 miss detection, M4 escalating notifications) complete 2026-05-29. All 67 tests passing.
+
+---
+
 ## What This Project Is
 
 Tether is a personal productivity PWA built with React + Vite. It has five screens (Today, Plan, Projects, Ideas, Deadlines), a bottom navigation bar, dark theme only, and localStorage for data persistence. It is designed to be installed on phone and laptop as a PWA via Vercel.
+
 
 Full details are in PROJECT.md. Read it.
 

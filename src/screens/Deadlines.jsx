@@ -7,6 +7,7 @@ import { createDeadline } from '../data/models.js';
 import { addItem, getAllItems, updateItem } from '../data/itemStorage.js';
 import { createItem, ITEM_TYPES } from '../data/itemModels.js';
 import { scheduleDeadline } from '../utils/schedulerUtils.js';
+import { requestNotificationPermission } from '../utils/notificationUtils.js';
 
 // Calculate days remaining dynamically
 function computeDaysLeft(dueDateStr) {
@@ -141,6 +142,12 @@ export default function Deadlines() {
   const [milestones, setMilestones]     = useState([]);
   const [isSuggesting, setIsSuggesting] = useState(false);
 
+  // Notification permission banner state
+  const [notifPermission, setNotifPermission] = useState(
+    () => ('Notification' in window ? Notification.permission : 'unsupported')
+  );
+  const [notifBannerMsg, setNotifBannerMsg] = useState(null);
+
   const setters = {
     setNaturalInput, setParsed, setClassifyStep,
     setMilestones, setIsSuggesting, setShowInput, setIsParsing,
@@ -152,6 +159,23 @@ export default function Deadlines() {
       saveDeadlines(deadlines);
     }
   }, [deadlines]);
+
+  // Show notification banner the first time there is at least one deadline
+  // and permission hasn't been decided yet
+  const showNotifBanner =
+    deadlines.length > 0 &&
+    notifPermission === 'default' &&
+    notifBannerMsg === null;
+
+  async function handleEnableNotifications() {
+    const result = await requestNotificationPermission();
+    setNotifPermission(result);
+    if (result === 'granted') {
+      setNotifBannerMsg('Reminders enabled ✓');
+    } else if (result === 'denied') {
+      setNotifBannerMsg('Enable in browser settings to get deadline reminders.');
+    }
+  }
 
   // Step 1 — AI parse submitted text
   async function handleNaturalSubmit(text) {
@@ -300,6 +324,26 @@ export default function Deadlines() {
       </div>
 
       <div className="screen-pad">
+        {/* Notification permission banner */}
+        {showNotifBanner && (
+          <div className="notif-banner">
+            <span className="notif-banner-icon">🔔</span>
+            <span className="notif-banner-text">Deadline reminders</span>
+            <button
+              id="enable-notifications-btn"
+              className="notif-banner-btn"
+              onClick={handleEnableNotifications}
+            >
+              Enable
+            </button>
+          </div>
+        )}
+        {notifBannerMsg && (
+          <div className="notif-banner notif-banner--feedback">
+            <span className="notif-banner-text">{notifBannerMsg}</span>
+          </div>
+        )}
+
         {activeDeadlines.length === 0 && completedDeadlines.length === 0 && !isFlowActive ? (
           <div className="empty-state">
             <span className="empty-state-icon">⧗</span>

@@ -9,6 +9,7 @@ import BottomNav from './components/BottomNav.jsx';
 import { runRollover } from './data/rollover.js';
 import { isMigrated, runMigration } from './data/migrateV1.js';
 import { runRescheduler } from './utils/schedulerUtils.js';
+import { runNotifications } from './utils/notificationUtils.js';
 
 // Run once on boot before rendering
 if (!isMigrated()) {
@@ -22,6 +23,7 @@ export default function App() {
   useEffect(() => {
     runRollover();
     runRescheduler();
+    runNotifications();
   }, []);
 
   const renderScreen = () => {

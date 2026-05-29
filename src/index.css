@@ -1860,3 +1860,60 @@ body {
   white-space: nowrap;
   opacity: 0.8;
 }
+
+/* ============================================
+   V3-M4 — NOTIFICATION PERMISSION BANNER
+   ============================================ */
+
+.notif-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: var(--surface-raised);
+  border: 0.5px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-md);
+  animation: item-enter var(--dur-mid) var(--ease-out) both;
+}
+
+.notif-banner-icon {
+  font-size: var(--font-size-md);
+  flex-shrink: 0;
+}
+
+.notif-banner-text {
+  flex: 1;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.notif-banner-btn {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast);
+  flex-shrink: 0;
+}
+
+.notif-banner-btn:hover {
+  opacity: 0.85;
+}
+
+/* Feedback state — no button, just muted text */
+.notif-banner--feedback {
+  border-color: var(--border-subtle);
+  background: transparent;
+}
+
+.notif-banner--feedback .notif-banner-text {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}

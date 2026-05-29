@@ -447,3 +447,35 @@
 - Tier value for scheduled sessions confirmed as `'day'` (consistent with V3-M2 fix).
 - What comes next: V3-M4 (notification logic).
 
+## 2026-05-29 — V3-M4: Escalating Notifications — M4 complete
+
+### V3-M4-T1: requestNotificationPermission
+- Added to `src/utils/notificationUtils.js`. Returns `'unsupported'` if browser lacks Notification API, `'granted'`/`'denied'` immediately if already decided, otherwise calls `Notification.requestPermission()` and returns its result.
+
+### V3-M4-T2: shouldNotifyToday + markNotifiedToday
+- Added to `notificationUtils.js`. Tracks which deadlines were notified today via `tether_notify_log` (object keyed by deadlineId, valued by ISO date string). `shouldNotifyToday` returns true if the stored date doesn't match today. `markNotifiedToday` writes today's date under the key. Prevents re-firing on every app reload.
+
+### V3-M4-T3: getNotificationForDeadline — urgency tiers
+- Added to `notificationUtils.js`. Uses `getDaysUntil` from `deadlineUtils.js`. Returns null for days < 0 (passed) and days > 5 (not urgent). Four tiers: 🚨 critical (0 days), ⚠️ urgent (1 day), "Don't forget" firm (2–4 days), "Heads up" gentle (5 days).
+
+### V3-M4-T4: runNotifications orchestrator
+- Added to `notificationUtils.js`. Reads `tether_deadlines`, skips done deadlines and already-notified ones, builds notification text via `getNotificationForDeadline`, fires `new Notification(...)` with `tag: deadline-{id}` (deduplicates in system tray), calls `markNotifiedToday`. Early returns if API unavailable or permission not granted.
+
+### V3-M4-T5: Wire into App.jsx
+- Imported `runNotifications` in `src/App.jsx`. Called it in the startup `useEffect` after `runRescheduler()`. Order: rollover → reschedule → notify.
+- Files modified: `src/App.jsx`.
+
+### V3-M4-T6: Permission prompt UI in Deadlines screen
+- Added notification permission banner in `Deadlines.jsx`. Banner appears when: at least one deadline exists AND `Notification.permission === 'default'`. Tapping "Enable" calls `requestNotificationPermission()`. Shows "Reminders enabled ✓" on grant or "Enable in browser settings…" on deny. Banner disappears once any decision is made.
+- Added `.notif-banner`, `.notif-banner-icon`, `.notif-banner-text`, `.notif-banner-btn`, `.notif-banner--feedback` CSS in `src/index.css`.
+- Files modified: `src/screens/Deadlines.jsx`, `src/index.css`.
+
+### V3-M4-T7: Tests for notification logic — 28 new tests
+- Created `src/utils/notificationUtils.test.js`. Covers: `shouldNotifyToday` (4 tests: not in log, notified today, notified yesterday, different id), `markNotifiedToday` (2 tests: writes today, preserves existing), `getNotificationForDeadline` (9 tests: all urgency tiers, null cases, title included in body), `runNotifications` (8 tests: no-op without permission, skips done/already-notified/out-of-window, fires for eligible, marks notified, handles multiple, gate interactions), `requestNotificationPermission` (4 tests: unsupported, already granted, already denied, calls requestPermission on default).
+- Files created: `src/utils/notificationUtils.test.js`.
+
+### Verification
+- `npm test`: 67/67 passing (28 new + 39 existing).
+- All V3-M4 definition-of-done items satisfied.
+- What comes next: V3 complete — TETHER_V3_COMPLETE flag added to CLAUDE.md.
+
