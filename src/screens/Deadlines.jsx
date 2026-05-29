@@ -6,6 +6,7 @@ import { getDeadlines, saveDeadlines } from '../data/storage.js';
 import { createDeadline } from '../data/models.js';
 import { addItem, getAllItems, updateItem } from '../data/itemStorage.js';
 import { createItem, ITEM_TYPES } from '../data/itemModels.js';
+import { scheduleDeadline } from '../utils/schedulerUtils.js';
 
 // Calculate days remaining dynamically
 function computeDaysLeft(dueDateStr) {
@@ -173,13 +174,30 @@ export default function Deadlines() {
   // Step 3a — Single task path
   function handleCreateSingleTask() {
     if (!parsed) return;
+
+    // Create a task Item in tether_items so scheduleDeadline has the right shape
+    const taskItem = createItem({
+      title: parsed.title,
+      type: ITEM_TYPES.TASK,
+      tier: 'day',
+      dueDate: parsed.dueDate,
+      parentId: null,
+    });
+    addItem(taskItem);
+
+    // Create the deadline record linked to this Item
     const newDeadline = createDeadline({
       title: parsed.title,
       dueDate: parsed.dueDate,
       tag: null,
-      itemId: null,
+      itemId: taskItem.id,
     });
     setDeadlines(prev => [...prev, newDeadline]);
+
+    // Schedule work sessions for this deadline
+    const sessions = scheduleDeadline(taskItem);
+    console.log(`Scheduled ${sessions.length} sessions for: ${taskItem.title}`);
+
     resetFlow(setters);
   }
 
@@ -230,8 +248,8 @@ export default function Deadlines() {
       childIds.push(milestone.id);
     });
 
-    // Update project with childIds
-    updateItem(project.id, { childIds });
+    // Update project with childIds so estimateSessions sees the milestones
+    const updatedProject = updateItem(project.id, { childIds });
 
     // Create deadline linked to the project
     const newDeadline = createDeadline({
@@ -241,6 +259,11 @@ export default function Deadlines() {
       itemId: project.id,
     });
     setDeadlines(prev => [...prev, newDeadline]);
+
+    // Schedule work sessions using the fully assembled project Item
+    const projectWithChildren = updatedProject || { ...project, childIds };
+    const sessions = scheduleDeadline(projectWithChildren);
+    console.log(`Scheduled ${sessions.length} sessions for: ${projectWithChildren.title}`);
 
     resetFlow(setters);
   }
