@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 vi.mock('../data/itemStorage', () => ({
   getAllItems: vi.fn(() => []),
   saveAllItems: vi.fn(),
+  updateItem: vi.fn((id, changes) => ({ id, ...changes })),
 }));
 
 import {
@@ -13,9 +14,12 @@ import {
   distributeSessionsAcrossDays,
   buildSessionItems,
   scheduleDeadline,
+  detectMissedSessions,
+  rescheduleMissedSession,
+  runRescheduler,
 } from './schedulerUtils';
 
-import { getAllItems, saveAllItems } from '../data/itemStorage';
+import { getAllItems, saveAllItems, updateItem } from '../data/itemStorage';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -262,5 +266,194 @@ describe('scheduleDeadline', () => {
       expect(item.tag).toBe('scheduled');
       expect(item.sourceId).toBe('dl-abc');
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// detectMissedSessions
+// ---------------------------------------------------------------------------
+
+describe('detectMissedSessions', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-10T00:00:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function makeSession(overrides = {}) {
+    return {
+      id: 'sess-1',
+      tag: 'scheduled',
+      done: false,
+      date: '2026-06-09', // yesterday by default
+      sourceId: 'deadline-1',
+      dueDate: '2026-12-31',
+      ...overrides,
+    };
+  }
+
+  it('returns sessions with a past date that are undone', () => {
+    const missed = makeSession({ date: '2026-06-09' });
+    getAllItems.mockReturnValue([missed]);
+    const result = detectMissedSessions();
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('sess-1');
+  });
+
+  it('excludes sessions scheduled for today', () => {
+    const todaySession = makeSession({ date: '2026-06-10' });
+    getAllItems.mockReturnValue([todaySession]);
+    expect(detectMissedSessions()).toHaveLength(0);
+  });
+
+  it('excludes sessions scheduled for a future date', () => {
+    const futureSession = makeSession({ date: '2026-06-15' });
+    getAllItems.mockReturnValue([futureSession]);
+    expect(detectMissedSessions()).toHaveLength(0);
+  });
+
+  it('excludes done sessions even if the date is in the past', () => {
+    const doneSession = makeSession({ date: '2026-06-08', done: true });
+    getAllItems.mockReturnValue([doneSession]);
+    expect(detectMissedSessions()).toHaveLength(0);
+  });
+
+  it('excludes items that are not tagged "scheduled"', () => {
+    const regularTask = makeSession({ tag: null });
+    getAllItems.mockReturnValue([regularTask]);
+    expect(detectMissedSessions()).toHaveLength(0);
+  });
+
+  it('returns multiple missed sessions when several qualify', () => {
+    const items = [
+      makeSession({ id: 'a', date: '2026-06-08' }),
+      makeSession({ id: 'b', date: '2026-06-09' }),
+      makeSession({ id: 'c', date: '2026-06-10' }), // today — excluded
+    ];
+    getAllItems.mockReturnValue(items);
+    const result = detectMissedSessions();
+    expect(result).toHaveLength(2);
+    expect(result.map(r => r.id)).toEqual(expect.arrayContaining(['a', 'b']));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// rescheduleMissedSession
+// ---------------------------------------------------------------------------
+
+describe('rescheduleMissedSession', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-10T00:00:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function makeMissed(overrides = {}) {
+    return {
+      id: 'missed-1',
+      tag: 'scheduled',
+      done: false,
+      date: '2026-06-09',
+      sourceId: 'dl-1',
+      dueDate: '2026-12-31',
+      ...overrides,
+    };
+  }
+
+  it('returns null when dueDate is missing', () => {
+    const item = makeMissed({ dueDate: null });
+    getAllItems.mockReturnValue([item]);
+    expect(rescheduleMissedSession(item)).toBeNull();
+  });
+
+  it('returns null when the deadline has already passed (dueDate === today)', () => {
+    const item = makeMissed({ dueDate: '2026-06-10' }); // today — counts as passed
+    getAllItems.mockReturnValue([item]);
+    expect(rescheduleMissedSession(item)).toBeNull();
+  });
+
+  it('returns null when dueDate is in the past', () => {
+    const item = makeMissed({ dueDate: '2026-06-09' });
+    getAllItems.mockReturnValue([item]);
+    expect(rescheduleMissedSession(item)).toBeNull();
+  });
+
+  it('reschedules to today when no conflicting sessions exist', () => {
+    const item = makeMissed({ dueDate: '2026-12-31' });
+    getAllItems.mockReturnValue([item]);
+    updateItem.mockImplementation((id, changes) => ({ ...item, ...changes }));
+    const result = rescheduleMissedSession(item);
+    expect(result).not.toBeNull();
+    expect(result.date).toBe('2026-06-10');
+    expect(result.rolledOver).toBe(true);
+    expect(updateItem).toHaveBeenCalledWith('missed-1', expect.objectContaining({
+      date: '2026-06-10',
+      rolledOver: true,
+    }));
+  });
+
+  it('skips today and picks next free day when today is already occupied', () => {
+    const missed = makeMissed({ id: 'missed-1', dueDate: '2026-12-31' });
+    const conflicting = {
+      id: 'existing-1',
+      sourceId: 'dl-1',
+      done: false,
+      date: '2026-06-10', // today is already taken
+    };
+    getAllItems.mockReturnValue([missed, conflicting]);
+    updateItem.mockImplementation((id, changes) => ({ ...missed, ...changes }));
+    const result = rescheduleMissedSession(missed);
+    expect(result.date).toBe('2026-06-11'); // tomorrow
+    expect(result.rolledOver).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// runRescheduler
+// ---------------------------------------------------------------------------
+
+describe('runRescheduler', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-10T00:00:00'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('returns an empty array and does nothing when there are no missed sessions', () => {
+    getAllItems.mockReturnValue([
+      { id: 'a', tag: 'scheduled', done: false, date: '2026-06-15', sourceId: 'dl-1', dueDate: '2026-12-31' },
+    ]);
+    const result = runRescheduler();
+    expect(result).toEqual([]);
+    expect(updateItem).not.toHaveBeenCalled();
+  });
+
+  it('reschedules two missed sessions and returns both', () => {
+    const missedA = { id: 'a', tag: 'scheduled', done: false, date: '2026-06-08', sourceId: 'dl-1', dueDate: '2026-12-31' };
+    const missedB = { id: 'b', tag: 'scheduled', done: false, date: '2026-06-09', sourceId: 'dl-2', dueDate: '2026-12-31' };
+    getAllItems.mockReturnValue([missedA, missedB]);
+    updateItem.mockImplementation((id, changes) => {
+      const base = id === 'a' ? missedA : missedB;
+      return { ...base, ...changes };
+    });
+    const result = runRescheduler();
+    expect(result).toHaveLength(2);
+    result.forEach(r => {
+      expect(r.rolledOver).toBe(true);
+      expect(r.date >= '2026-06-10').toBe(true);
+    });
+    expect(updateItem).toHaveBeenCalledTimes(2);
   });
 });

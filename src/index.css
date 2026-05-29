@@ -1846,3 +1846,17 @@ body {
   color: #e09050;
   border-color: #4a2a10;
 }
+
+/* Rescheduled indicator — shown when a missed session was moved to today */
+.rescheduled-chip {
+  display: inline-block;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  background: transparent;
+  border: 0.5px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  opacity: 0.8;
+}

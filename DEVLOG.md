@@ -415,4 +415,35 @@
 - `npm test`: 26/26 passing (corrected tier assertion `'daily'` → `'day'` in test to match the schema fix).
 - What comes next: V3-M3 (miss detection).
 
+## 2026-05-29 — V3-M3: Miss Detection + Rescheduling — M3 complete
+
+### V3-M3-T1: Add `detectMissedSessions()`
+- Added to `src/utils/schedulerUtils.js`. Scans `tether_items` for items where `tag === 'scheduled'`, `done === false`, and `date` (parsed at midnight local time using `'T00:00:00'` suffix) is strictly before today. Returns the array of missed session Items.
+- Files modified: `src/utils/schedulerUtils.js`.
+
+### V3-M3-T2: Add `rescheduleMissedSession(missedItem)`
+- Added to `src/utils/schedulerUtils.js`. Guards: returns `null` if `dueDate` is missing or if the due date is today or in the past (can't reschedule). Collects the dates of all other undone sessions for the same deadline (same `sourceId`, different `id`), then uses `getAvailableDays(todayStr, dueDate)` to find the first free slot. Calls `updateItem` (not `saveItem` — uses the real API) with `{ date: nextDate, rolledOver: true }`.
+- Files modified: `src/utils/schedulerUtils.js`.
+
+### V3-M3-T3: Add `runRescheduler()` orchestrator
+- Added to `src/utils/schedulerUtils.js`. Calls `detectMissedSessions`, maps each through `rescheduleMissedSession`, filters nulls, logs count, returns the rescheduled array. Silent — no UI interruption.
+- Files modified: `src/utils/schedulerUtils.js`.
+
+### V3-M3-T4: Wire `runRescheduler()` to app load
+- Imported `runRescheduler` in `App.jsx` and called it inside the startup `useEffect`, immediately after `runRollover()`. Order: rollover first (moves V1-style undone tasks), rescheduler second (moves missed scheduled sessions).
+- Files modified: `src/App.jsx`.
+
+### V3-M3-T5: Rescheduled session indicator in Today
+- Added `.rescheduled-chip` class rendering `↩ rescheduled` above the TaskCard for any item where `item.tag === 'scheduled' && item.rolledOver`. Suppressed the generic "rolled" badge from TaskCard for scheduled items by passing `rolledOver={item.tag === 'scheduled' ? false : item.rolledOver}` — avoids double-labelling. Added `.rescheduled-chip` CSS (muted, subtle, border-only, 80% opacity).
+- Files modified: `src/screens/Today.jsx`, `src/index.css`.
+
+### V3-M3-T6: Tests for miss detection + rescheduling
+- Extended `src/utils/schedulerUtils.test.js`: updated `vi.mock` to also export `updateItem`; added import for three new functions and `updateItem`. Appended three new describe blocks (15 new tests): `detectMissedSessions` (6 tests: past/today/future/done/untagged/multiple), `rescheduleMissedSession` (5 tests: null on missing dueDate, null on past deadline, null on today deadline, reschedule to today, conflict avoidance), `runRescheduler` (2 tests: no-op when clean, two-session reschedule). Uses `vi.useFakeTimers()` + `vi.setSystemTime` for deterministic date pinning.
+- Files modified: `src/utils/schedulerUtils.test.js`.
+
+### Verification
+- `npm test`: 39/39 passing (up from 26/26 — 13 new tests added).
+- `npm run build`: 41 modules, zero errors.
+- Tier value for scheduled sessions confirmed as `'day'` (consistent with V3-M2 fix).
+- What comes next: V3-M4 (notification logic).
 

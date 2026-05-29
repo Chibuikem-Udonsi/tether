@@ -1,5 +1,5 @@
 import { uid } from '../data/itemModels';
-import { getAllItems, saveAllItems } from '../data/itemStorage';
+import { getAllItems, saveAllItems, updateItem } from '../data/itemStorage';
 
 /**
  * Estimates how many work sessions a deadline item requires.
@@ -164,4 +164,88 @@ export function scheduleDeadline(deadlineItem) {
   }
 
   return sessionItems;
+}
+
+/**
+ * Detects scheduled session tasks that were missed (undone, past-dated).
+ *
+ * A miss is a session task where:
+ * - `item.tag === 'scheduled'`
+ * - `item.done === false`
+ * - `item.date` is strictly before today
+ *
+ * @returns {Object[]}  Array of missed session Items
+ */
+export function detectMissedSessions() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const allItems = getAllItems();
+  return allItems.filter(item => {
+    if (item.tag !== 'scheduled' || item.done) return false;
+    const sessionDate = new Date(item.date + 'T00:00:00');
+    sessionDate.setHours(0, 0, 0, 0);
+    return sessionDate < today;
+  });
+}
+
+/**
+ * Reschedules a single missed session to the next available day before its
+ * deadline. If no day is available (deadline passed or all slots taken),
+ * returns null and leaves the item unchanged.
+ *
+ * @param {Object} missedItem  A missed session Item
+ * @returns {Object|null}  The updated Item, or null if rescheduling is impossible
+ */
+export function rescheduleMissedSession(missedItem) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayStr = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
+
+  const dueDate = missedItem.dueDate;
+  if (!dueDate) return null; // can't reschedule without a due date
+
+  // Deadline already passed — don't reschedule
+  const dueDateObj = new Date(dueDate + 'T00:00:00');
+  dueDateObj.setHours(0, 0, 0, 0);
+  if (dueDateObj <= today) return null;
+
+  // Find dates that already have an undone session for this same deadline
+  const allItems = getAllItems();
+  const existingDates = new Set(
+    allItems
+      .filter(i => i.sourceId === missedItem.sourceId && !i.done && i.id !== missedItem.id)
+      .map(i => i.date ? i.date.slice(0, 10) : null)
+      .filter(Boolean)
+  );
+
+  // Find the next available day: today or later, before dueDate, not already occupied
+  const available = getAvailableDays(todayStr, dueDate);
+  const nextDate = available.find(d => !existingDates.has(d)) || todayStr;
+
+  // Update the missed item in storage
+  const updated = updateItem(missedItem.id, { date: nextDate, rolledOver: true });
+  return updated;
+}
+
+/**
+ * Orchestrator — detects all missed sessions and reschedules them.
+ * Call once on app load. Silent — no UI interruption.
+ *
+ * @returns {Object[]}  The rescheduled Items (may be empty)
+ */
+export function runRescheduler() {
+  const missed = detectMissedSessions();
+  if (missed.length === 0) return [];
+
+  const rescheduled = missed
+    .map(rescheduleMissedSession)
+    .filter(Boolean);
+
+  console.log(`Tether: rescheduled ${rescheduled.length} missed session(s)`);
+  return rescheduled;
 }

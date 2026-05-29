@@ -191,12 +191,15 @@ export default function Today() {
                   </span>
                 );
               })()}
+              {item.tag === 'scheduled' && item.rolledOver && (
+                <span className="rescheduled-chip">↩ rescheduled</span>
+              )}
               <TaskCard
                 text={item.title}
                 done={item.done}
                 tag={item.tag}
                 doneAt={item.doneAt}
-                rolledOver={item.rolledOver}
+                rolledOver={item.tag === 'scheduled' ? false : item.rolledOver}
                 onToggle={() => handleToggle(item)}
                 onDelete={() => handleDelete(item)}
               />
