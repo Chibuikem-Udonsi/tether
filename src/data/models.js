@@ -82,6 +82,7 @@ export function createDeadline({ title, dueDate, tag = '', itemId = null }) {
     tag,
     done: false,
     itemId,             // ID of linked Item (project) — null for single tasks
+    progress: 0,        // 0-100 — updated as session tasks are completed
     createdAt: new Date().toISOString(),
     // daysLeft is computed on render, not stored
   };

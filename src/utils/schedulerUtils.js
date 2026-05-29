@@ -111,7 +111,7 @@ export function buildSessionItems(deadlineItem, scheduledDates) {
     id: uid(),
     title: `Work on: ${deadlineItem.title}`,
     type: 'task',
-    tier: 'daily',
+    tier: 'day',
     parentId: deadlineItem.id,
     childIds: [],
     done: false,

@@ -5,6 +5,7 @@ import InputSheet from '../components/InputSheet.jsx';
 import { getAllItems, addItem, updateItem, deleteItem } from '../data/itemStorage.js';
 import { createItem, ITEM_TYPES, ITEM_TIERS } from '../data/itemModels.js';
 import { bubbleProgress } from '../data/progressUtils.js';
+import { getDeadlineById, getDaysUntil, updateDeadlineProgress } from '../utils/deadlineUtils.js';
 
 // Today's date nicely formatted for the header subtitle
 const todayHeaderStr = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -51,6 +52,10 @@ export default function Today() {
     const timeStr = formatTime();
     updateItem(item.id, { done: true, doneAt: timeStr });
     bubbleProgress(item.id);
+    // If this was a scheduled session, recalculate the linked deadline's progress
+    if (item.sourceId) {
+      updateDeadlineProgress(item.sourceId);
+    }
     syncItems();
   }
 
@@ -176,6 +181,16 @@ export default function Today() {
                   from → {getParentTitle(item.parentId)}
                 </span>
               )}
+              {item.tag === 'scheduled' && item.sourceId && (() => {
+                const deadline = getDeadlineById(item.sourceId);
+                if (!deadline) return null;
+                const daysLeft = getDaysUntil(deadline.dueDate);
+                return (
+                  <span className={`scheduled-chip${daysLeft <= 3 ? ' scheduled-chip--urgent' : ''}`}>
+                    📅 {deadline.title} · {daysLeft}d left
+                  </span>
+                );
+              })()}
               <TaskCard
                 text={item.title}
                 done={item.done}

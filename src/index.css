@@ -1822,3 +1822,27 @@ body {
 .milestone-confirm-row input[type="checkbox"] {
   accent-color: var(--accent);
 }
+
+/* ============================================
+   V3-M2 — SCHEDULED SESSION CHIP
+   ============================================ */
+
+/* Chip shown above a scheduled session task card in Today */
+.scheduled-chip {
+  display: inline-block;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  background: var(--surface-default);
+  border: 0.5px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+/* Urgent variant — ≤ 3 days remaining */
+.scheduled-chip--urgent {
+  background: #2e1a0e;
+  color: #e09050;
+  border-color: #4a2a10;
+}

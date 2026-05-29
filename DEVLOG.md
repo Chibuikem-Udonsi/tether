@@ -388,6 +388,31 @@
 - Files created or modified: `DEVLOG.md` (modified).
 - Any known issues or quirks: None. V3-M1 is complete.
 - What comes next: V3-M2 (Today screen integration — surface scheduled sessions).
+## 2026-05-29 — V3-M2: Today Integration — M2 complete
 
+### V3-M2-T1: Verify scheduled sessions appear in Today filter
+- Root cause found and fixed: `buildSessionItems` was setting `tier: 'daily'` but Today's filter checks `item.tier === 'day'`. Changed to `'day'` in `schedulerUtils.js`. Sessions now surface automatically in Today on their scheduled date.
+- Files modified: `src/utils/schedulerUtils.js`.
+
+### V3-M2-T2: Deadline tag chip on scheduled sessions
+- Scheduled session items (tag === 'scheduled' && sourceId set) now render a chip above the task card: `📅 {deadline title} · {N}d left`. Chip turns amber when ≤ 3 days remain via `.scheduled-chip--urgent` class.
+- Files modified: `src/screens/Today.jsx`, `src/index.css`.
+
+### V3-M2-T3: Add getDeadlineById and getDaysUntil utilities
+- Created `src/utils/deadlineUtils.js` with three exports: `getDeadlineById(id)`, `getDaysUntil(dueDateString)`, and `updateDeadlineProgress(deadlineId)`.
+- Files created: `src/utils/deadlineUtils.js`.
+
+### V3-M2-T4: Ticking a session updates deadline progress
+- In `Today.jsx` `handleToggle`, after saving a done state for any item with a `sourceId`, `updateDeadlineProgress(item.sourceId)` is called. This recalculates progress as `(doneSessions / totalSessions) * 100` and writes it to `tether_deadlines` in localStorage.
+- Files modified: `src/screens/Today.jsx`.
+
+### V3-M2-T5: Deadline progress visible in Deadlines screen
+- Added `progress: 0` field to `createDeadline` factory in `models.js`. Updated `DeadlineRow.jsx` to import `ProgressBar` and render it under the title when `progress > 0 && !done`. Passed `deadline.progress` through from `Deadlines.jsx`.
+- Files modified: `src/data/models.js`, `src/components/DeadlineRow.jsx`, `src/screens/Deadlines.jsx`.
+
+### Verification
+- `npm run build`: 41 modules, zero errors.
+- `npm test`: 26/26 passing (corrected tier assertion `'daily'` → `'day'` in test to match the schema fix).
+- What comes next: V3-M3 (miss detection).
 
 

@@ -319,6 +319,7 @@ export default function Deadlines() {
                   tag={deadline.tag}
                   done={deadline.done}
                   urgencyClass={getUrgencyClass(daysLeft, deadline.done)}
+                  progress={deadline.progress || 0}
                   onToggle={() => handleToggle(deadline.id)}
                   onDelete={() => handleDelete(deadline.id)}
                 />

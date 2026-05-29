@@ -172,7 +172,7 @@ describe('buildSessionItems', () => {
     expect(item.id).toBeDefined();
     expect(item.title).toBe('Work on: Submit thesis');
     expect(item.type).toBe('task');
-    expect(item.tier).toBe('daily');
+    expect(item.tier).toBe('day');
     expect(item.parentId).toBe('dl-99');
     expect(item.childIds).toEqual([]);
     expect(item.done).toBe(false);

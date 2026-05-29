@@ -1,4 +1,5 @@
 import Tag from './Tag.jsx';
+import ProgressBar from './ProgressBar.jsx';
 
 function formatDueDate(dateStr) {
   if (!dateStr) return '';
@@ -8,7 +9,7 @@ function formatDueDate(dateStr) {
   return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
 }
 
-export default function DeadlineRow({ title, dueDate, daysLeft, tag, done, urgencyClass = '', onToggle, onDelete }) {
+export default function DeadlineRow({ title, dueDate, daysLeft, tag, done, urgencyClass = '', progress = 0, onToggle, onDelete }) {
   const displayDate = formatDueDate(dueDate);
 
   return (
@@ -44,6 +45,11 @@ export default function DeadlineRow({ title, dueDate, daysLeft, tag, done, urgen
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <span className="deadline-title" style={{ textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--text-muted)' : 'var(--text-primary)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{title}</span>
           <span className="deadline-date" style={{ display: 'block', fontSize: 'var(--font-size-xs)', color: 'var(--text-muted)', marginTop: '2px' }}>due: {displayDate}</span>
+          {progress > 0 && !done && (
+            <div style={{ marginTop: '6px', width: '140px' }}>
+              <ProgressBar value={progress} />
+            </div>
+          )}
         </div>
       </div>
 
